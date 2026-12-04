@@ -97,8 +97,24 @@ export const StudentProgressProvider: React.FC<{ children: ReactNode }> = ({ chi
     return loadedRecords;
   });
 
+  const skipNextPersistRef = React.useRef(false);
+
+  // Sync clear event from shared-PC cleanup control
+  useEffect(() => {
+    const handleClear = () => {
+      skipNextPersistRef.current = true;
+      setRecords({});
+    };
+    window.addEventListener('visual-tda:data-cleared', handleClear);
+    return () => window.removeEventListener('visual-tda:data-cleared', handleClear);
+  }, []);
+
   // Save records to localStorage
   useEffect(() => {
+    if (skipNextPersistRef.current) {
+      skipNextPersistRef.current = false;
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
       // Keep legacy array synchronized with all passed/completed exercises
@@ -199,6 +215,7 @@ export const StudentProgressProvider: React.FC<{ children: ReactNode }> = ({ chi
   }, [setExerciseState]);
 
   const resetProgress = useCallback(() => {
+    skipNextPersistRef.current = true;
     setRecords({});
     try {
       localStorage.removeItem(STORAGE_KEY_RECORDS);

@@ -3,6 +3,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import {
   exportPortfolioData,
   exportPortfolioMarkdown,
+  clearAllLocalUserData,
   triggerDownload
 } from '../utils/portfolioExportImport';
 import './PortfolioModal.css';
@@ -20,9 +21,13 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
 }) => {
   const { language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'portfolio' | 'shortcuts'>(initialTab);
+  const [confirmClearStep, setConfirmClearStep] = useState(false);
+  const [clearDoneNotice, setClearDoneNotice] = useState(false);
 
   useEffect(() => {
     setActiveTab(initialTab);
+    setConfirmClearStep(false);
+    setClearDoneNotice(false);
   }, [isOpen, initialTab]);
 
   useEffect(() => {
@@ -52,6 +57,12 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
     const mdStr = exportPortfolioMarkdown(language);
     const dateStr = new Date().toISOString().split('T')[0];
     triggerDownload(mdStr, `visual-tda-soluciones-${dateStr}.md`, 'text/markdown');
+  };
+
+  const handleConfirmClearLocalData = () => {
+    clearAllLocalUserData();
+    setConfirmClearStep(false);
+    setClearDoneNotice(true);
   };
 
   return (
@@ -237,6 +248,71 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                     {language === 'es' ? 'Descargar Copia JSON' : 'Download JSON Backup'}
                   </button>
                 </div>
+              </div>
+
+              {/* Shared-Computer Cleanup Control */}
+              <div
+                className="portfolio-action-card"
+                style={{
+                  marginTop: '1rem',
+                  borderColor: 'rgba(239, 68, 68, 0.35)'
+                }}
+              >
+                <h4>
+                  {language === 'es'
+                    ? 'Computadora compartida / Datos locales'
+                    : 'Shared Computer / Local Browser Data'}
+                </h4>
+                <p>
+                  {language === 'es'
+                    ? 'Tu progreso, código guardado, intentos y preferencias permanecen almacenados localmente en este navegador. Si estás usando una computadora de laboratorio o aula compartida, podés borrarlos explícitamente.'
+                    : 'Your progress, saved code, attempts, and preferences remain stored locally in this browser. If you are using a shared lab computer, you can clear them explicitly.'}
+                </p>
+
+                {clearDoneNotice && (
+                  <p role="status" style={{ color: 'var(--success)', fontWeight: 600, marginBottom: '0.6rem' }}>
+                    {language === 'es'
+                      ? 'Se eliminaron todos los datos locales de Visual TDA en este navegador.'
+                      : 'All local Visual TDA data in this browser has been cleared.'}
+                  </p>
+                )}
+
+                {!confirmClearStep ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary portfolio-clear-data-btn"
+                    onClick={() => {
+                      setConfirmClearStep(true);
+                      setClearDoneNotice(false);
+                    }}
+                  >
+                    {language === 'es'
+                      ? 'Borrar datos locales de este navegador'
+                      : 'Clear local browser data'}
+                  </button>
+                ) : (
+                  <div className="portfolio-btn-row" role="group" aria-label={language === 'es' ? 'Confirmar borrado' : 'Confirm deletion'}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setConfirmClearStep(false)}
+                    >
+                      {language === 'es' ? 'Cancelar' : 'Cancel'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn portfolio-confirm-clear-btn"
+                      onClick={handleConfirmClearLocalData}
+                      style={{
+                        backgroundColor: 'var(--error, #dc2626)',
+                        color: '#ffffff',
+                        border: 'none'
+                      }}
+                    >
+                      {language === 'es' ? 'Confirmar borrado definitivo' : 'Confirm permanent deletion'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}

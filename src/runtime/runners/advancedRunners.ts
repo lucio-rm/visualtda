@@ -301,33 +301,34 @@ export const advancedRunners: Record<string, PythonTestStrategy> = {
     const results: TestCaseResult[] = [];
     let capturedStdout = '';
 
-    const testHarness = `
-    def __evaluar_secuencia__(secuencia):
-        idx = [0]
-        def fuente():
-            val = secuencia[idx[0] % len(secuencia)]
-            idx[0] += 1
-            return val
-        return moneda_equilibrada(fuente)
+    const testHarness = `import random
+def __evaluar_secuencia__(secuencia):
+    idx = [0]
+    def fuente():
+        val = secuencia[idx[0] % len(secuencia)]
+        idx[0] += 1
+        return val
+    return __student_fn(fuente)
 
-    def __evaluar_monte_carlo__(p, n):
-        import random
-        def fuente():
-            return 1 if random.random() < p else 0
-        ceros = 0
-        unos = 0
-        for _ in range(n):
-            b = moneda_equilibrada(fuente)
-            if b == 0:
-                ceros += 1
-            else:
-                unos += 1
-        return [ceros, unos]
-    `;
-            const fullCode = code + '\n' + testHarness;
+def __evaluar_monte_carlo__(p, n):
+    def fuente():
+        return 1 if random.random() < p else 0
+    ceros = 0
+    unos = 0
+    for _ in range(n):
+        b = __student_fn(fuente)
+        if b == 0:
+            ceros += 1
+        else:
+            unos += 1
+    return [ceros, unos]
+`;
 
             // Test 1: Sequence [0, 0, 1, 1, 0, 1] -> tie (0,0), tie (1,1), (0,1) -> returns 0
-            const res1 = await service.executePython(fullCode, '__evaluar_secuencia__', [[0, 0, 1, 1, 0, 1]]);
+            const res1 = await service.executePython(code, 'moneda_equilibrada', [[0, 0, 1, 1, 0, 1]], 5000, {
+              harnessCode: testHarness,
+              harnessEntryFunction: '__evaluar_secuencia__'
+            });
             if (res1.stdout) capturedStdout += res1.stdout + '\n';
             if (!res1.success) {
               return {
@@ -359,7 +360,10 @@ export const advancedRunners: Record<string, PythonTestStrategy> = {
             });
 
             // Test 2: Sequence [1, 0] -> immediate (1, 0) -> returns 1
-            const res2 = await service.executePython(fullCode, '__evaluar_secuencia__', [[1, 0]]);
+            const res2 = await service.executePython(code, 'moneda_equilibrada', [[1, 0]], 5000, {
+              harnessCode: testHarness,
+              harnessEntryFunction: '__evaluar_secuencia__'
+            });
             const bit2 = res2.result as number;
             results.push({
               testId: 'py-coin-seq-one',
@@ -373,7 +377,10 @@ export const advancedRunners: Record<string, PythonTestStrategy> = {
             });
 
             // Test 3: Monte Carlo simulation with biased coin (p = 0.35, N = 400)
-            const res3 = await service.executePython(fullCode, '__evaluar_monte_carlo__', [0.35, 400]);
+            const res3 = await service.executePython(code, 'moneda_equilibrada', [0.35, 400], 5000, {
+              harnessCode: testHarness,
+              harnessEntryFunction: '__evaluar_monte_carlo__'
+            });
             const mcRes = Array.isArray(res3.result) ? res3.result as [number, number] : [0, 0];
             const [ceros, unos] = mcRes;
             const totalTrials = ceros + unos;

@@ -45,6 +45,12 @@ export const InstructorModeProvider: React.FC<{ children: React.ReactNode }> = (
 
   const [isAuthModalOpen, setIsAuthModalOpen] = useState<boolean>(false);
 
+  React.useEffect(() => {
+    const handleClear = () => setIsInstructorModeState(false);
+    window.addEventListener('visual-tda:data-cleared', handleClear);
+    return () => window.removeEventListener('visual-tda:data-cleared', handleClear);
+  }, []);
+
   const openAuthModal = () => setIsAuthModalOpen(true);
   const closeAuthModal = () => setIsAuthModalOpen(false);
 

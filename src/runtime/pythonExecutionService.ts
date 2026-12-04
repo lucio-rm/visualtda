@@ -5,6 +5,11 @@ import {
   WorkerInitResponse
 } from './workerProtocol';
 
+export interface ExecutionHarnessOptions {
+  harnessCode: string;
+  harnessEntryFunction: string;
+}
+
 export class PythonExecutionService {
   private worker: Worker | null = null;
   private isInitializing = false;
@@ -24,6 +29,29 @@ export class PythonExecutionService {
     return `req-${++this.reqCounter}-${Date.now()}`;
   }
 
+  /**
+   * Forcefully resets the active Web Worker so a fresh interpreter is spawned next run.
+   */
+  resetWorker(): void {
+    const pending = Array.from(this.pendingCallbacks.values());
+    this.pendingCallbacks.clear();
+    if (this.worker) {
+      this.worker.terminate();
+      this.worker = null;
+    }
+    this.isReadyState = false;
+    this.isInitializing = false;
+    for (const cb of pending) {
+      cb({
+        id: 'reset',
+        type: 'run_result',
+        success: false,
+        error: 'Ejecución cancelada por reinicio del entorno Web Worker.',
+        executionTimeMs: 0
+      });
+    }
+  }
+
   private ensureWorker(): Worker {
     if (this.worker) return this.worker;
 
@@ -38,7 +66,14 @@ export class PythonExecutionService {
 
     this.worker.onmessage = (event: MessageEvent<WorkerOutboundMessage>) => {
       const msg = event.data;
-      if (!msg || !msg.id) return;
+      if (
+        !msg ||
+        typeof msg !== 'object' ||
+        typeof msg.id !== 'string' ||
+        (msg.type !== 'init_result' && msg.type !== 'run_result')
+      ) {
+        return;
+      }
 
       const cb = this.pendingCallbacks.get(msg.id);
       if (cb) {
@@ -49,7 +84,6 @@ export class PythonExecutionService {
 
     this.worker.onerror = (err) => {
       console.error('Error crítico en Pyodide Web Worker:', err);
-      // Cleanly terminate worker and notify all pending callbacks
       const errorMsg = 'El entorno de ejecución Python (Web Worker) falló inesperadamente debido a un error crítico o límite de memoria.';
       const pending = Array.from(this.pendingCallbacks.values());
       this.pendingCallbacks.clear();
@@ -99,7 +133,7 @@ export class PythonExecutionService {
         clearTimeout(timer);
         this.isInitializing = false;
         const res = msg as WorkerInitResponse;
-        this.isReadyState = res.success && res.ready;
+        this.isReadyState = Boolean(res.success && res.ready);
         resolve(this.isReadyState);
       });
 
@@ -112,8 +146,19 @@ export class PythonExecutionService {
     code: string,
     functionName: string,
     args: unknown[] = [],
-    timeoutMs: number = 5000
+    timeoutMs: number = 5000,
+    harness?: ExecutionHarnessOptions
   ): Promise<WorkerRunResponse> {
+    if (typeof code !== 'string' || code.length > 200 * 1024) {
+      return {
+        id: 'invalid-size',
+        type: 'run_result',
+        success: false,
+        error: 'El código excede el límite máximo permitido (200 KB) para ejecución segura en navegador.',
+        executionTimeMs: 0
+      };
+    }
+
     const worker = this.ensureWorker();
     const id = this.getNextId();
 
@@ -163,7 +208,13 @@ export class PythonExecutionService {
         code,
         functionName,
         args,
-        timeoutMs
+        timeoutMs,
+        ...(harness
+          ? {
+              harnessCode: harness.harnessCode,
+              harnessEntryFunction: harness.harnessEntryFunction
+            }
+          : {})
       };
       worker.postMessage(req);
     });

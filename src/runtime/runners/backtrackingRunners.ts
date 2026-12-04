@@ -285,9 +285,19 @@ export const backtrackingRunners: Record<string, PythonTestStrategy> = {
     ];
     const copyBoard = rawBoard.map((r) => [...r]);
 
-    const wrapperCode = code + `\n\ndef __sudoku_eval_wrapper(b):\n    import copy\n    tb = copy.deepcopy(b)\n    res = resolver_sudoku(tb)\n    if isinstance(res, list):\n        return (True, res)\n    return (res, tb)\n`;
+    const sudokuHarness = `import copy
+def __sudoku_eval_wrapper(b):
+    tb = copy.deepcopy(b)
+    res = __student_fn(tb)
+    if isinstance(res, list):
+        return (True, res)
+    return (res, tb)
+`;
 
-    const res = await service.executePython(wrapperCode, '__sudoku_eval_wrapper', [copyBoard]);
+    const res = await service.executePython(code, 'resolver_sudoku', [copyBoard], 5000, {
+      harnessCode: sudokuHarness,
+      harnessEntryFunction: '__sudoku_eval_wrapper'
+    });
     if (res.stdout) capturedStdout += res.stdout + '\n';
     if (!res.success) {
       return {

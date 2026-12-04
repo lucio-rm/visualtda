@@ -181,5 +181,92 @@ describe('PythonExecutionService & Worker Protocol', () => {
     const evalResult = await runPythonTests('n-queens', 'print("A" * 100000); def resolver_n_reinas(n): return [[0]]', largeStdoutService);
     expect(evalResult.stdout).toContain('Salida truncada: límite pedagógico de 64 KB alcanzado');
   });
+
+  it('rejects oversized student code exceeding 200 KB limit', async () => {
+    const service = new PythonExecutionService();
+    const oversizedCode = 'x = 1\n'.repeat(40000); // > 200 KB
+    const res = await service.executePython(oversizedCode, 'resolver_n_reinas', [4]);
+    expect(res.success).toBe(false);
+    expect(res.error).toContain('200 KB');
+  });
+
+  it('resets worker state cleanly when resetWorker() is called', () => {
+    const service = new PythonExecutionService();
+    expect(() => service.resetWorker()).not.toThrow();
+    expect(service.isReady()).toBe(false);
+  });
+
+  it('passes isolated harness options (without user code concatenation) for sudoku-backtracking and randomized-fair-coin', async () => {
+    const { runPythonTests } = await import('../src/runtime/pythonTestRunner');
+    const capturedCalls: Array<{ code: string; fnName: string; hasHarness: boolean; entry?: string }> = [];
+
+    const harnessSpyService = {
+      isSupported: true,
+      isReady: () => true,
+      initWorker: async () => true,
+      executePython: async (
+        code: string,
+        fnName: string,
+        _args: unknown[],
+        _timeoutMs?: number,
+        harness?: { harnessCode: string; harnessEntryFunction: string }
+      ) => {
+        capturedCalls.push({
+          code,
+          fnName,
+          hasHarness: Boolean(harness?.harnessCode),
+          entry: harness?.harnessEntryFunction
+        });
+
+        if (fnName === 'resolver_sudoku') {
+          return {
+            id: 'mock-sudoku',
+            type: 'run_result' as const,
+            success: true,
+            result: [
+              true,
+              [
+                [5, 3, 4, 6, 7, 8, 9, 1, 2],
+                [6, 7, 2, 1, 9, 5, 3, 4, 8],
+                [1, 9, 8, 3, 4, 2, 5, 6, 7],
+                [8, 5, 9, 7, 6, 1, 4, 2, 3],
+                [4, 2, 6, 8, 5, 3, 7, 9, 1],
+                [7, 1, 3, 9, 2, 4, 8, 5, 6],
+                [9, 6, 1, 5, 3, 7, 2, 8, 4],
+                [2, 8, 7, 4, 1, 9, 6, 3, 5],
+                [3, 4, 5, 2, 8, 6, 1, 7, 9]
+              ]
+            ],
+            executionTimeMs: 5
+          };
+        }
+
+        if (harness?.harnessEntryFunction === '__evaluar_monte_carlo__') {
+          return { id: 'mock-mc', type: 'run_result' as const, success: true, result: [200, 200], executionTimeMs: 5 };
+        }
+        return {
+          id: 'mock-coin',
+          type: 'run_result' as const,
+          success: true,
+          result: fnName === 'moneda_equilibrada' && capturedCalls.filter((c) => c.fnName === 'moneda_equilibrada').length === 1 ? 0 : 1,
+          executionTimeMs: 3
+        };
+      }
+    } as unknown as PythonExecutionService;
+
+    const sudokuCode = 'def solve_sudoku(b):\n    return True\n"""';
+    await runPythonTests('sudoku-backtracking', sudokuCode, harnessSpyService);
+    const sudokuCall = capturedCalls.find((c) => c.fnName === 'resolver_sudoku');
+    expect(sudokuCall).toBeDefined();
+    expect(sudokuCall?.code).toBe(sudokuCode);
+    expect(sudokuCall?.hasHarness).toBe(true);
+    expect(sudokuCall?.entry).toBe('__sudoku_eval_wrapper');
+
+    const coinCode = 'def fair_coin(source):\n    return 0\n';
+    await runPythonTests('randomized-fair-coin', coinCode, harnessSpyService);
+    const coinCalls = capturedCalls.filter((c) => c.fnName === 'moneda_equilibrada');
+    expect(coinCalls.length).toBe(3);
+    expect(coinCalls.every((c) => c.code === coinCode && c.hasHarness)).toBe(true);
+  });
 });
 

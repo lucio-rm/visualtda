@@ -18,6 +18,9 @@ export interface WorkerRunRequest {
   functionName: string;
   args: unknown[];
   timeoutMs?: number;
+  /** Optional isolated evaluation harness executed separately from untrusted user code */
+  harnessCode?: string;
+  harnessEntryFunction?: string;
 }
 
 export interface WorkerRunResponse {
