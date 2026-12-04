@@ -60,9 +60,6 @@ export interface TranslationsDictionary {
   instructorModeBanner: { es: string; en: string };
   instructorAuthTitle: { es: string; en: string };
   instructorAuthSubtitle: { es: string; en: string };
-  instructorAuthInputLabel: { es: string; en: string };
-  instructorAuthErrorLength: { es: string; en: string };
-  instructorAuthErrorInvalid: { es: string; en: string };
   instructorAuthSubmit: { es: string; en: string };
   instructorAuthCancel: { es: string; en: string };
   instructorAuthDeactivate: { es: string; en: string };
@@ -322,18 +319,6 @@ export const TRANSLATIONS: TranslationsDictionary = {
   instructorAuthSubtitle: {
     es: 'Activá la vista de demostración docente para recorrer todas las fases, trazas y soluciones de referencia en esta sesión.',
     en: 'Enable presentation view to explore all phases, traces, and reference solutions during this session.'
-  },
-  instructorAuthInputLabel: {
-    es: 'Modo de sesión efímera:',
-    en: 'Ephemeral session mode:'
-  },
-  instructorAuthErrorLength: {
-    es: '',
-    en: ''
-  },
-  instructorAuthErrorInvalid: {
-    es: '',
-    en: ''
   },
   instructorAuthSubmit: {
     es: 'Activar Modo Docente',
