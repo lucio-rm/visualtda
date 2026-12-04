@@ -786,51 +786,58 @@ test.describe('Tier 1: Feature Coverage Suite', () => {
   });
 
   // =========================================================================
-  // 12. Instructor Mode & Security Invariants
+  // 12. Instructor Presentation Mode & Pedagogical Invariants
   // =========================================================================
   test.describe('Feature 12: Instructor Mode & Security Invariants', () => {
-    test('12.1 clicking instructor toggle opens authentication modal', async ({ page }) => {
+    test('12.1 clicking instructor toggle opens presentation confirmation modal without password input', async ({ page }) => {
       await page.goto('/');
 
       const toggleBtn = page.locator('button.instructor-mode-toggle');
       await expect(toggleBtn).toBeVisible();
       await toggleBtn.click();
 
-      await expect(page.locator('#instructor-password-input')).toBeVisible();
       await expect(page.locator('#instructor-auth-title')).toBeVisible();
+      await expect(page.locator('#instructor-password-input')).toHaveCount(0);
     });
 
-    test('12.2 submitting invalid password displays error without activating instructor mode', async ({ page }) => {
+    test('12.2 canceling confirmation modal or injecting localStorage does not activate instructor mode', async ({ page }) => {
       await page.goto('/');
+      await page.evaluate(() => {
+        localStorage.setItem('visual_tda_instructor_mode', 'true');
+        localStorage.setItem('visual_tda_instructor_auth_token', 'forged');
+      });
+      await page.reload();
 
       const toggleBtn = page.locator('button.instructor-mode-toggle');
-      await toggleBtn.click();
-
-      const input = page.locator('#instructor-password-input');
-      await input.fill('WRONG123');
-
-      const submitBtn = page.locator('.instructor-auth-card button[type="submit"]');
-      await submitBtn.click();
-
-      await expect(page.locator('#auth-error-msg')).toBeVisible();
       await expect(toggleBtn).not.toHaveClass(/active/);
 
-      // Close modal
+      await toggleBtn.click();
+      await expect(page.locator('.instructor-auth-card')).toBeVisible();
+
+      // Close modal via cancel button
       await page.locator('.instructor-auth-card button.btn-secondary').click();
-      await expect(page.locator('#instructor-password-input')).not.toBeVisible();
+      await expect(page.locator('.instructor-auth-card')).not.toBeVisible();
+      await expect(toggleBtn).not.toHaveClass(/active/);
     });
 
-    test('12.3 submitting correct master password unlocks instructor mode', async ({ page }) => {
+    test('12.3 confirming presentation dialog unlocks instructor mode in sessionStorage only', async ({ page }) => {
       await page.goto('/');
-      await unlockInstructorMode(page, 'MEL75.29');
+      await unlockInstructorMode(page);
 
       const toggleBtn = page.locator('button.instructor-mode-toggle.active');
       await expect(toggleBtn).toBeVisible();
+
+      const storageState = await page.evaluate(() => ({
+        sessionVal: sessionStorage.getItem('visual_tda_instructor_presentation_session'),
+        localMode: localStorage.getItem('visual_tda_instructor_mode')
+      }));
+      expect(storageState.sessionVal).toBe('active');
+      expect(storageState.localMode).toBeNull();
     });
 
     test('12.4 instructor mode allows immediate Phase 3 access without friction modal', async ({ page }) => {
       await page.goto('/');
-      await unlockInstructorMode(page, 'MEL75.29');
+      await unlockInstructorMode(page);
 
       await openExercise(page, 'knapsack-greedy');
 
@@ -846,7 +853,7 @@ test.describe('Tier 1: Feature Coverage Suite', () => {
 
     test('12.5 clicking active instructor toggle deactivates instructor mode and re-locks Phase 3', async ({ page }) => {
       await page.goto('/');
-      await unlockInstructorMode(page, 'MEL75.29');
+      await unlockInstructorMode(page);
 
       const activeToggleBtn = page.locator('button.instructor-mode-toggle.active');
       await expect(activeToggleBtn).toBeVisible();

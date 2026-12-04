@@ -1,127 +1,72 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
-  deriveInstructorKey,
-  encryptSolutionPayload,
-  decryptSolutionPayload,
-  setInstructorCryptoKey,
-  clearDecryptedCache,
+  getCanonicalSolution,
+  getOrDecryptSolution,
   cacheDecryptedSolution,
-  getDecryptedSolutionSync
+  getDecryptedSolutionSync,
+  clearDecryptedCache
 } from '../src/utils/solutionCrypto';
-import { ENCRYPTED_SOLUTIONS } from '../src/engine/encryptedSolutions';
+import {
+  activateInstructorSession,
+  resetInstructorSession,
+  recordLegitimateExercisePass,
+  recordHonestSkipPass,
+  clearSessionUnlocks
+} from '../src/utils/cryptoAuth';
+import { CANONICAL_SOLUTIONS } from '../src/engine/canonicalSolutions';
 
-describe('Canonical Solution Encryption', () => {
+describe('Canonical Solution Pedagogical Gating & Lazy Loading', () => {
   beforeEach(() => {
     clearDecryptedCache();
+    resetInstructorSession();
+    clearSessionUnlocks();
   });
 
-  it('contains encrypted payloads for all 37+ exercises in ENCRYPTED_SOLUTIONS', () => {
-    const keys = Object.keys(ENCRYPTED_SOLUTIONS);
+  it('contains canonical Python implementations for all 37 exercises plus aliases', () => {
+    const keys = Object.keys(CANONICAL_SOLUTIONS);
     expect(keys.length).toBeGreaterThanOrEqual(37);
     expect(keys).toContain('n-queens');
     expect(keys).toContain('knapsack-dp');
     expect(keys).toContain('sudoku-backtracking');
     expect(keys).toContain('tsp-branch-and-bound');
+    expect(keys).toContain('linear-programming-formulation');
 
-    // Ensure payloads contain base64 ciphertext and no raw python
     for (const key of keys) {
-      const payload = ENCRYPTED_SOLUTIONS[key];
-      expect(payload.iv).toBeDefined();
-      expect(payload.ciphertext).toBeDefined();
-      expect(payload.keys.instructor).toBeDefined();
-      expect(payload.keys.student).toBeDefined();
-      expect(payload.ciphertext).not.toContain('def ');
-      expect(payload.ciphertext).not.toContain('return ');
+      expect(typeof CANONICAL_SOLUTIONS[key]).toBe('string');
+      expect(CANONICAL_SOLUTIONS[key].trim().length).toBeGreaterThan(20);
     }
   });
 
-  it('decrypts successfully with Instructor Key derived via PBKDF2(MEL75.29)', async () => {
-    const payload = ENCRYPTED_SOLUTIONS['n-queens'];
-    expect(payload).toBeDefined();
-
-    const instKey = await deriveInstructorKey('MEL75.29');
-    await setInstructorCryptoKey(instKey);
-
-    const decrypted = await decryptSolutionPayload(payload, {
-      isInstructor: true,
-      isStudentAuthorized: false
-    });
-
-    expect(decrypted).not.toBeNull();
-    expect(decrypted).toContain('def solve_n_queens');
-    expect(decrypted).toContain('resolver_n_reinas = solve_n_queens');
-    expect(decrypted).toContain('return');
+  it('returns null when neither instructor session nor pedagogical pass is registered', async () => {
+    const locked = await getCanonicalSolution('knapsack-dp');
+    expect(locked).toBeNull();
   });
 
-  it('fails to decrypt if instructor password is wrong', async () => {
-    const payload = ENCRYPTED_SOLUTIONS['n-queens'];
-    const wrongKey = await deriveInstructorKey('WRONG_PW');
-    await setInstructorCryptoKey(wrongKey);
-
-    const decrypted = await decryptSolutionPayload(payload, {
-      isInstructor: true,
-      isStudentAuthorized: false
-    });
-
-    expect(decrypted).toBeNull();
+  it('retrieves canonical Python solution when Instructor Presentation Mode is active', async () => {
+    activateInstructorSession();
+    const solution = await getCanonicalSolution('n-queens');
+    expect(solution).not.toBeNull();
+    expect(solution).toContain('def solve_n_queens');
+    expect(solution).toContain('resolver_n_reinas = solve_n_queens');
   });
 
-  it('decrypts successfully via legitimate Student Pass authorization', async () => {
-    const payload = ENCRYPTED_SOLUTIONS['sudoku-backtracking'];
-    expect(payload).toBeDefined();
+  it('retrieves canonical Python solution after legitimate test pass or honest skip', async () => {
+    recordLegitimateExercisePass('sudoku-backtracking');
+    const fromTest = await getOrDecryptSolution('sudoku-backtracking');
+    expect(fromTest).not.toBeNull();
+    expect(fromTest).toContain('def solve_sudoku');
 
-    // Student without instructor access, but with test-pass authorization
-    await setInstructorCryptoKey(null);
-
-    const decrypted = await decryptSolutionPayload(payload, {
-      isInstructor: false,
-      isStudentAuthorized: true
-    });
-
-    expect(decrypted).not.toBeNull();
-    expect(decrypted).toContain('def solve_sudoku');
-    expect(decrypted).toContain('resolver_sudoku = solve_sudoku');
+    recordHonestSkipPass('merge-sort');
+    const fromSkip = await getCanonicalSolution('merge-sort');
+    expect(fromSkip).not.toBeNull();
+    expect(fromSkip).toContain('def merge_sort');
   });
 
-  it('blocks decryption if neither instructor nor student pass is authorized', async () => {
-    const payload = ENCRYPTED_SOLUTIONS['knapsack-dp'];
-    await setInstructorCryptoKey(null);
-
-    const decrypted = await decryptSolutionPayload(payload, {
-      isInstructor: false,
-      isStudentAuthorized: false
-    });
-
-    expect(decrypted).toBeNull();
-  });
-
-  it('encrypts and round-trips custom python snippet using dual slots', async () => {
-    const customCode = '# Custom Solution\ndef my_algorithm(data):\n    return sum(data)\n';
-    const encrypted = await encryptSolutionPayload('custom-exercise', customCode, 'MEL75.29');
-
-    expect(encrypted.ciphertext).not.toContain('my_algorithm');
-
-    // Test instructor unwrap
-    const instKey = await deriveInstructorKey('MEL75.29');
-    await setInstructorCryptoKey(instKey);
-    const decryptedByInst = await decryptSolutionPayload(encrypted, {
-      isInstructor: true,
-      isStudentAuthorized: false
-    });
-    expect(decryptedByInst).toBe(customCode);
-
-    // Test student unwrap
-    clearDecryptedCache();
-    await setInstructorCryptoKey(null);
-    const decryptedByStudent = await decryptSolutionPayload(encrypted, {
-      isInstructor: false,
-      isStudentAuthorized: true
-    });
-    expect(decryptedByStudent).toBe(customCode);
-  });
-
-  it('caches decrypted solutions in memory for synchronous retrieval', () => {
+  it('caches solutions strictly in memory and clears cleanly on reset', () => {
     cacheDecryptedSolution('dummy-exercise', 'print("cached")');
     expect(getDecryptedSolutionSync('dummy-exercise')).toBe('print("cached")');
+
+    clearDecryptedCache();
+    expect(getDecryptedSolutionSync('dummy-exercise')).toBeNull();
   });
 });

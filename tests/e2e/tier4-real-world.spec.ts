@@ -98,13 +98,12 @@ test.describe('Tier 4: Real-World Student Journeys & Network Resilience Suite', 
     await goToHome(page);
   });
 
-  test('4.3 feedback submission flow handles HTTP 500 failure gracefully and succeeds on HTTP 200 retry', async ({ page }) => {
+  test('4.3 feedback modal handles FormSubmit delivery (or pending activation fallback) without losing user message', async ({ page }) => {
     let attemptCount = 0;
 
     await page.route('https://formsubmit.co/ajax/**', async (route) => {
       attemptCount += 1;
-      // FeedbackModal dispatches to primary + secondary endpoints per click (2 requests per submission)
-      if (attemptCount <= 2) {
+      if (attemptCount === 1) {
         await route.fulfill({
           status: 500,
           contentType: 'application/json',
@@ -125,17 +124,29 @@ test.describe('Tier 4: Real-World Student Journeys & Network Resilience Suite', 
     const textarea = page.locator('.modal-card textarea');
     const emailInput = page.locator('.modal-card input[type="email"]');
     const submitBtn = page.locator('.modal-actions button[type="submit"]');
+    const privacyNotice = page.locator('.feedback-privacy-notice');
+    await expect(privacyNotice).toBeVisible();
 
-    await textarea.fill('Excelente visualizacion del algoritmo de Dijkstra en el paso de relajacion.');
-    await emailInput.fill('estudiante@fi.uba.ar');
+    const sampleMessage = 'Excelente visualizacion del algoritmo de Dijkstra en el paso de relajacion.';
+    await textarea.fill(sampleMessage);
+    await emailInput.fill('estudiante@ejemplo.edu');
 
-    // First attempt -> mocked HTTP 500 -> should show error alert and NOT false-positive success
-    await submitBtn.click();
-    const errorAlert = page.locator('.modal-card div[role="alert"]');
-    await expect(errorAlert).toBeVisible();
+    const unconfiguredNotice = page.locator('.feedback-unconfigured-notice');
+    if (await unconfiguredNotice.isVisible()) {
+      // No VITE_FORMSUBMIT_HASH configured at build time: submit displays clear pending notice and preserves text
+      await submitBtn.click();
+      await expect(page.locator('.modal-card div[role="alert"]')).toBeVisible();
+      expect(await textarea.inputValue()).toBe(sampleMessage);
+      expect(attemptCount).toBe(0);
+    } else {
+      // First attempt -> mocked HTTP 500 -> shows error alert, preserves text, no false positive
+      await submitBtn.click();
+      await expect(page.locator('.modal-card div[role="alert"]')).toBeVisible();
+      expect(await textarea.inputValue()).toBe(sampleMessage);
 
-    // Second attempt -> mocked HTTP 200 -> should display confirmation state
-    await submitBtn.click();
-    await expect(page.locator('.modal-card')).toContainText(/gracias|enviado|thank|sent|recibido/i);
+      // Second attempt -> mocked HTTP 200 -> confirmation state
+      await submitBtn.click();
+      await expect(page.locator('.modal-card')).toContainText(/gracias|enviado|thank|sent|recibido/i);
+    }
   });
 });

@@ -17,7 +17,7 @@ import { registry } from '../src/engine/registry';
 import { UnderstandView } from '../src/components/UnderstandView';
 import { LanguageProvider } from '../src/i18n/LanguageContext';
 import { InstructorModeProvider } from '../src/context/InstructorModeContext';
-import { INSTRUCTOR_AUTH_STORAGE_KEY, INSTRUCTOR_AUTH_TOKEN } from '../src/utils/cryptoAuth';
+import { INSTRUCTOR_SESSION_KEY, resetInstructorSession } from '../src/utils/cryptoAuth';
 import { StudentProgressProvider } from '../src/context/StudentProgressContext';
 import { TspBranchAndBoundPlayground } from '../src/components/visualizers/TspBranchAndBoundPlayground';
 import { KnightsTourPlayground } from '../src/components/visualizers/KnightsTourPlayground';
@@ -32,6 +32,7 @@ describe('Visualizers, Effort Analysis, Hint Gating & Attempt Tracking', () => {
   let root: Root;
 
   beforeEach(() => {
+    resetInstructorSession();
     localStorage.clear();
     sessionStorage.clear();
     localStorage.setItem('visual_tda_lang', 'es');
@@ -320,12 +321,12 @@ def solve(items):
       expect(container.textContent).not.toContain('CANONICAL_HIDDEN_CODE');
     });
 
-    it('permits authenticated faculty to view canonical Python and pseudocode', async () => {
-      localStorage.setItem(INSTRUCTOR_AUTH_STORAGE_KEY, INSTRUCTOR_AUTH_TOKEN);
+    it('permits active instructor presentation session to view canonical Python and pseudocode', async () => {
+      resetInstructorSession();
+      sessionStorage.setItem(INSTRUCTOR_SESSION_KEY, 'active');
       const exercise = registry.getExercise('interval-scheduling')!;
       expect(exercise).toBeDefined();
 
-      // Pre-cache decrypted solution so synchronous render can display immediately
       cacheDecryptedSolution('interval-scheduling', 'def canonical_teacher_code(): pass');
 
       await act(async () => {
@@ -475,7 +476,8 @@ def solve(items):
       document.body.appendChild(container);
       root = createRoot(container);
 
-      sessionStorage.setItem(INSTRUCTOR_AUTH_STORAGE_KEY, INSTRUCTOR_AUTH_TOKEN);
+      resetInstructorSession();
+      sessionStorage.setItem(INSTRUCTOR_SESSION_KEY, 'active');
       await act(async () => {
         root.render(
           <LanguageProvider>

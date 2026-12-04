@@ -101,7 +101,7 @@ test.describe('Tier 3: Cross-Feature Interaction & State Persistence Suite', () 
 
   test('3.5 Instructor mode persists across multiple exercises in the session', async ({ page }) => {
     await page.goto('/');
-    await unlockInstructorMode(page, 'MEL75.29');
+    await unlockInstructorMode(page);
 
     await openExercise(page, 'n-queens');
     await expect(page.locator('.phase-unlocked-tag')).toBeVisible();

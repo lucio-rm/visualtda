@@ -48,6 +48,9 @@ export default defineConfig({
             }
             return 'visualizers-advanced';
           }
+          if (id.includes('src/engine/canonicalSolutions') || (id.includes('/exercises/') && id.endsWith('solution.py?raw'))) {
+            return 'canonical-solutions';
+          }
           if (id.includes('src/engine/content/') || id.includes('src/engine/exerciseContextInsights') || id.includes('src/engine/rawExerciseAssets')) {
             return 'exercise-content';
           }

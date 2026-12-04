@@ -261,15 +261,15 @@ export const UnderstandView: React.FC<UnderstandViewProps> = ({
                     letterSpacing: '0.05em'
                   }}
                 >
-                  {language === 'es' ? 'Firma Criptográfica Inválida' : 'Invalid Cryptographic Signature'}
+                  {language === 'es' ? 'Acceso Pedagógico Requerido' : 'Pedagogical Unlock Required'}
                 </div>
                 <h4 style={{ marginBottom: '0.5rem', color: '#ef4444' }}>
-                  {language === 'es' ? 'Acceso Bloqueado contra Manipulación' : 'Access Blocked against Tampering'}
+                  {language === 'es' ? 'Vista de Solución No Habilitada' : 'Solution View Not Authorized'}
                 </h4>
                 <p style={{ maxWidth: '540px', margin: '0 auto 1.25rem', color: 'var(--text-muted)', lineHeight: 1.6 }}>
                   {language === 'es'
-                    ? 'Se detectó una alteración de variables en la consola/inspección de DevTools sin validación de credenciales. La solución oficial de la cátedra requiere ingresar la clave de 8 caracteres en "Modo Docente" o aprobar las pruebas unitarias en la fase Resolver.'
-                    : 'State variable modification detected in DevTools without valid credential signature. The official faculty solution requires entering the 8-character password in "Instructor Mode" or passing all unit tests in Solve.'}
+                    ? 'Esta vista requiere haber completado las pruebas del ejercicio en la fase Resolver, confirmar la revelación voluntaria o activar el Modo Docente desde la barra superior.'
+                    : 'This view requires passing the exercise tests in the Solve phase, confirming the voluntary skip dialog, or enabling Instructor Mode from the header bar.'}
                 </p>
               </div>
             ) : (
@@ -411,8 +411,8 @@ export const UnderstandView: React.FC<UnderstandViewProps> = ({
                         codeMode === 'python'
                           ? isDecrypting
                             ? language === 'es'
-                              ? '# Desencriptando solución oficial...'
-                              : '# Decrypting canonical solution...'
+                              ? '# Cargando solución de referencia...'
+                              : '# Loading canonical solution...'
                             : effectivePython || '# Solución protegida'
                           : pseudocode;
                       const activeCodeHighlighted =

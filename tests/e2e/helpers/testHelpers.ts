@@ -187,9 +187,9 @@ export async function unlockPhase3HonestSkip(page: Page): Promise<void> {
 }
 
 /**
- * Unlocks Instructor Mode using password credentials (defaults to 'MEL75.29').
+ * Unlocks Instructor Presentation Mode via its confirmation dialog.
  */
-export async function unlockInstructorMode(page: Page, password = 'MEL75.29'): Promise<void> {
+export async function unlockInstructorMode(page: Page): Promise<void> {
   const toggleBtn = page.locator('button.instructor-mode-toggle');
   await toggleBtn.waitFor({ state: 'visible' });
 
@@ -200,11 +200,8 @@ export async function unlockInstructorMode(page: Page, password = 'MEL75.29'): P
 
   await toggleBtn.click();
 
-  const modalInput = page.locator('#instructor-password-input');
-  await modalInput.waitFor({ state: 'visible' });
-  await modalInput.fill(password);
-
   const submitBtn = page.locator('.instructor-auth-card button[type="submit"]');
+  await submitBtn.waitFor({ state: 'visible' });
   await submitBtn.click();
 
   await page.locator('button.instructor-mode-toggle.active').waitFor({ state: 'visible' });

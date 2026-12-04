@@ -369,15 +369,8 @@ server.listen(PORT, async () => {
           if (toggle && !toggle.classList.contains('active')) {
             toggle.click();
             await new Promise(r => setTimeout(r, 150));
-            const input = document.querySelector('#instructor-password-input');
-            if (input) {
-              const nativeSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
-              if (nativeSetter) nativeSetter.call(input, 'MEL75.29');
-              else input.value = 'MEL75.29';
-              input.dispatchEvent(new Event('input', { bubbles: true }));
-              const form = document.querySelector('.instructor-auth-form');
-              if (form) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-            }
+            const form = document.querySelector('.instructor-auth-form');
+            if (form) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
           }
         })()
       `);

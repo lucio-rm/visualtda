@@ -316,28 +316,28 @@ export const TRANSLATIONS: TranslationsDictionary = {
     en: 'Instructor Mode active: Solution demonstration and traces unlocked across the entire catalog.'
   },
   instructorAuthTitle: {
-    es: 'Acreditación de Modo Docente',
-    en: 'Instructor Mode Authentication'
+    es: 'Modo Docente (Presentación)',
+    en: 'Instructor Mode (Presentation)'
   },
   instructorAuthSubtitle: {
-    es: 'Para activar la inspección de cátedra y desbloquear soluciones pedagógicas, ingresá la contraseña de 8 caracteres (Cátedra 75.29).',
-    en: 'To activate faculty inspection and unlock pedagogical solutions, enter the 8-character course password (Course 75.29).'
+    es: 'Activá la vista de demostración docente para recorrer todas las fases, trazas y soluciones de referencia en esta sesión.',
+    en: 'Enable presentation view to explore all phases, traces, and reference solutions during this session.'
   },
   instructorAuthInputLabel: {
-    es: 'Contraseña docente (8 caracteres):',
-    en: 'Instructor password (8 characters):'
+    es: 'Modo de sesión efímera:',
+    en: 'Ephemeral session mode:'
   },
   instructorAuthErrorLength: {
-    es: 'La contraseña debe tener exactamente 8 caracteres.',
-    en: 'Password must be exactly 8 characters long.'
+    es: '',
+    en: ''
   },
   instructorAuthErrorInvalid: {
-    es: 'Contraseña de acreditación incorrecta. Acceso restringido a la cátedra 75.29.',
-    en: 'Incorrect authentication password. Access restricted to course 75.29 faculty.'
+    es: '',
+    en: ''
   },
   instructorAuthSubmit: {
-    es: 'Acreditar y Activar',
-    en: 'Verify & Activate'
+    es: 'Activar Modo Docente',
+    en: 'Enable Instructor Mode'
   },
   instructorAuthCancel: {
     es: 'Cancelar',
