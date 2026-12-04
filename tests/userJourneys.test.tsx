@@ -4,6 +4,7 @@ import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { App } from '../src/app/App';
 import { PythonExecutionService } from '../src/runtime/pythonExecutionService';
+import { resetInstructorSession, clearSessionUnlocks } from '../src/utils/cryptoAuth';
 
 // Enable React act environment flag
 // @ts-expect-error React act environment declaration for happy-dom
@@ -14,8 +15,11 @@ describe('Phase D: Browser / User Journey Integration Verification (15 Core Flow
   let root: Root;
 
   beforeEach(() => {
+    resetInstructorSession();
+    clearSessionUnlocks();
     localStorage.clear();
     sessionStorage.clear();
+    window.location.hash = '';
     localStorage.setItem('visual_tda_lang', 'es');
     container = document.createElement('div');
     document.body.appendChild(container);

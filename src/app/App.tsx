@@ -12,6 +12,7 @@ import { StudentProgressProvider, useStudentProgress } from '../context/StudentP
 import { formatTitleSpacing } from '../utils/textFormatting';
 import { Footer } from '../components/Footer';
 import { ThemeMode } from '../types/theme';
+import { useHashRoute } from '../hooks/useHashRoute';
 import './App.css';
 
 export type { ThemeMode };
@@ -24,9 +25,10 @@ const AppContent: React.FC = () => {
     return (saved as ThemeMode) || 'dark';
   });
 
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
-  const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
-  const [targetPhase, setTargetPhase] = useState<ExercisePhase | undefined>(undefined);
+  const { route, navigateToCatalog, navigateToCategory, navigateToExercise } = useHashRoute();
+  const activeCategoryId = route.view === 'catalog' ? route.categoryId : null;
+  const selectedExerciseId = route.view === 'exercise' ? route.exerciseId : null;
+  const targetPhase = route.view === 'exercise' ? route.phase : undefined;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -48,15 +50,19 @@ const AppContent: React.FC = () => {
   const selectedExercise = selectedExerciseId ? registry.getExercise(selectedExerciseId) : undefined;
 
   const handleSelectExercise = (id: string, phase?: ExercisePhase) => {
-    setSelectedExerciseId(id);
-    setTargetPhase(phase || 'discover');
+    navigateToExercise(id, phase || 'discover');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleHomeClick = () => {
-    setSelectedExerciseId(null);
-    setTargetPhase(undefined);
+    navigateToCatalog();
     window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handlePhaseChange = (nextPhase: ExercisePhase) => {
+    if (selectedExerciseId) {
+      navigateToExercise(selectedExerciseId, nextPhase);
+    }
   };
 
   const exerciseConfig = selectedExercise ? getExerciseViewConfig(selectedExercise.id) : {};
@@ -96,7 +102,23 @@ const AppContent: React.FC = () => {
       />
 
       <main className="app-main" id="main-content">
-        {!selectedExercise ? (
+        {route.view === 'not-found' ? (
+          <section className="route-not-found-card card-panel" role="status" aria-labelledby="route-not-found-title">
+            <span className="route-not-found-badge">404</span>
+            <h2 id="route-not-found-title">
+              {language === 'es' ? 'Ruta o ejercicio no encontrado' : 'Route or exercise not found'}
+            </h2>
+            <p>
+              {language === 'es'
+                ? 'La dirección solicitada no corresponde a ninguna categoría o ejercicio disponible en Visual TDA:'
+                : 'The requested URL does not match any category or exercise available in Visual TDA:'}{' '}
+              <code>{route.rawHash}</code>
+            </p>
+            <button type="button" className="btn-primary" onClick={handleHomeClick}>
+              {language === 'es' ? 'Volver al catálogo principal' : 'Back to main catalog'}
+            </button>
+          </section>
+        ) : !selectedExercise ? (
           <>
             <section className="welcome-banner">
               <h2>{t(dict.welcomeTitle)}</h2>
@@ -189,7 +211,7 @@ const AppContent: React.FC = () => {
               <CategoryNav
                 categories={categories}
                 activeCategoryId={activeCategoryId}
-                onSelectCategory={setActiveCategoryId}
+                onSelectCategory={navigateToCategory}
               />
               <ExerciseList
                 exercises={exercises}
@@ -202,6 +224,7 @@ const AppContent: React.FC = () => {
           <ExerciseView
             exercise={selectedExercise}
             initialPhase={targetPhase}
+            onPhaseChange={handlePhaseChange}
             onBackToCatalog={handleHomeClick}
             onSelectExercise={(id) => handleSelectExercise(id, 'discover')}
             {...exerciseConfig}

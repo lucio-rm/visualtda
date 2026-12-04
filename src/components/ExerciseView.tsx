@@ -3,7 +3,7 @@ import { ExerciseMetadata, ExercisePhase, formatTechniqueLabel } from '../types'
 import { useLanguage } from '../i18n/LanguageContext';
 import { useInstructorMode } from '../context/InstructorModeContext';
 import { useStudentProgress } from '../context/StudentProgressContext';
-import { recordLegitimateExercisePass, recordHonestSkipPass } from '../utils/cryptoAuth';
+import { recordLegitimateExercisePass, recordHonestSkipPass, hasSessionExerciseUnlock } from '../utils/cryptoAuth';
 import { PhaseSwitcher } from './PhaseSwitcher';
 import { DiscoverView } from './DiscoverView';
 import { SolveView } from './SolveView';
@@ -14,6 +14,7 @@ import { formatTitleSpacing } from '../utils/textFormatting';
 interface ExerciseViewProps {
   exercise: ExerciseMetadata;
   initialPhase?: ExercisePhase;
+  onPhaseChange?: (phase: ExercisePhase) => void;
   onBackToCatalog: () => void;
   onSelectExercise?: (exerciseId: string) => void;
   // Optional slots/data for specific exercises
@@ -29,6 +30,7 @@ interface ExerciseViewProps {
 export const ExerciseView: React.FC<ExerciseViewProps> = ({
   exercise,
   initialPhase,
+  onPhaseChange,
   onBackToCatalog,
   onSelectExercise,
   visualizerSlot,
@@ -44,22 +46,40 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
   const { isCompleted, markCompleted, markExploring, markAttempted, markPassed, getExerciseState } = useStudentProgress();
   const currentState = getExerciseState(exercise.id);
   const exerciseCompleted = isCompleted(exercise.id);
-  const [phase, setPhase] = useState<ExercisePhase>(initialPhase || 'discover');
   const [solutionUnlocked, setSolutionUnlocked] = useState(false);
-  const isEffectiveUnlocked = exerciseCompleted || solutionUnlocked || isInstructorMode;
-  const [showFrictionModal, setShowFrictionModal] = useState(false);
+  const [previewExerciseId, setPreviewExerciseId] = useState<string | null>(null);
+  const hasTracePreview = previewExerciseId === exercise.id;
+  const isEffectiveUnlocked =
+    exerciseCompleted || solutionUnlocked || isInstructorMode || hasSessionExerciseUnlock(exercise.id);
+  const [phase, setPhase] = useState<ExercisePhase>(() => {
+    const requested = initialPhase || 'discover';
+    return requested === 'understand' && !isEffectiveUnlocked && !hasTracePreview ? 'discover' : requested;
+  });
+  const [showFrictionModal, setShowFrictionModal] = useState<boolean>(() => {
+    const requested = initialPhase || 'discover';
+    return requested === 'understand' && !isEffectiveUnlocked && !hasTracePreview;
+  });
+
+  const commitPhase = (nextPhase: ExercisePhase) => {
+    setPhase(nextPhase);
+    onPhaseChange?.(nextPhase);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  };
 
   React.useEffect(() => {
     const nextPhase = initialPhase || 'discover';
-    if (nextPhase === 'understand' && !isEffectiveUnlocked) {
+    const sessionUnlocked = hasSessionExerciseUnlock(exercise.id);
+    const unlocked = exerciseCompleted || sessionUnlocked || isInstructorMode;
+    if (nextPhase === 'understand' && !unlocked && previewExerciseId !== exercise.id) {
       setShowFrictionModal(true);
       setPhase('discover');
     } else {
+      setShowFrictionModal(false);
       setPhase(nextPhase);
     }
-    setSolutionUnlocked(false);
+    setSolutionUnlocked(sessionUnlocked);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [exercise.id, initialPhase]);
+  }, [exercise.id, initialPhase, exerciseCompleted, isInstructorMode, previewExerciseId]);
 
   React.useEffect(() => {
     if (currentState === 'unseen') {
@@ -75,8 +95,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
     if (newPhase === 'solve') {
       markAttempted(exercise.id);
     }
-    setPhase(newPhase);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    commitPhase(newPhase);
   };
 
   const handleSolveSuccess = () => {
@@ -89,8 +108,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
   const handleSkipToUnderstand = () => {
     recordHonestSkipPass(exercise.id);
     setSolutionUnlocked(true);
-    setPhase('understand');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    commitPhase('understand');
   };
 
   return (
@@ -164,7 +182,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
         {phase === 'discover' && (
           <DiscoverView
             exercise={exercise}
-            onProceedToSolve={() => setPhase('solve')}
+            onProceedToSolve={() => handlePhaseChange('solve')}
           >
             {discoverPlaygroundSlot}
           </DiscoverView>
@@ -174,7 +192,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
           <SolveView
             exercise={exercise}
             onSuccess={handleSolveSuccess}
-            onAdvanceToUnderstand={() => setPhase('understand')}
+            onAdvanceToUnderstand={() => commitPhase('understand')}
             onSkipToUnderstand={handleSkipToUnderstand}
           />
         )}
@@ -188,8 +206,8 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
             timeComplexity={timeComplexity}
             spaceComplexity={spaceComplexity}
             visualizerSlot={visualizerSlot}
-            solutionUnlocked={exerciseCompleted || solutionUnlocked}
-            onGoToSolve={() => setPhase('solve')}
+            solutionUnlocked={exerciseCompleted || solutionUnlocked || hasSessionExerciseUnlock(exercise.id)}
+            onGoToSolve={() => handlePhaseChange('solve')}
             onNavigateToExercise={onSelectExercise}
           />
         )}
@@ -206,7 +224,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
                 className="btn-secondary"
                 onClick={() => {
                   setShowFrictionModal(false);
-                  setPhase('solve');
+                  commitPhase('solve');
                 }}
               >
                 {t({ es: 'Ir a Resolver primero', en: 'Go to Solve first' })}
@@ -215,8 +233,9 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
                 type="button"
                 className="btn-primary"
                 onClick={() => {
+                  setPreviewExerciseId(exercise.id);
                   setShowFrictionModal(false);
-                  setPhase('understand');
+                  commitPhase('understand');
                 }}
               >
                 {t({ es: 'Explorar Traza y Teoría (Solución Python protegida)', en: 'Explore Trace & Theory (Python Solution Protected)' })}
