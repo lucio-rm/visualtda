@@ -689,7 +689,8 @@ test.describe('Tier 1: Feature Coverage Suite', () => {
 
       await expect(page.locator('textarea')).toBeVisible();
       await expect(page.locator('input[type="email"]')).toBeVisible();
-      await expect(page.locator('.modal-actions button.btn-secondary')).toBeVisible();
+      await expect(page.locator('.modal-actions').getByRole('button', { name: /copiar|copy/i })).toBeVisible();
+      await expect(page.locator('.modal-actions').getByRole('button', { name: /cancelar|cancel/i })).toBeVisible();
       await expect(page.locator('.modal-actions button[type="submit"]')).toBeVisible();
     });
 
@@ -709,7 +710,7 @@ test.describe('Tier 1: Feature Coverage Suite', () => {
       await page.goto('/');
       await openFeedbackModal(page);
 
-      const cancelBtn = page.locator('.modal-actions button.btn-secondary');
+      const cancelBtn = page.locator('.modal-actions').getByRole('button', { name: /cancelar|cancel/i });
       await cancelBtn.click();
 
       const modalOverlay = page.locator('.modal-overlay[role="dialog"]');
