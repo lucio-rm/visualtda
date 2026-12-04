@@ -1,6 +1,6 @@
 /**
  * High-performance, zero-dependency Python syntax highlighter for Visual TDA.
- * Formats tokens with VS Code Dark+ / Light+ compatible classes.
+ * O(n) single-pass lexer formatting tokens with VS Code Dark+ / Light+ compatible classes.
  */
 
 function escapeHtml(text: string): string {
@@ -10,6 +10,30 @@ function escapeHtml(text: string): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#039;');
+}
+
+function isNextNonSpaceParen(code: string, fromIndex: number): boolean {
+  let i = fromIndex;
+  while (i < code.length) {
+    const ch = code.charCodeAt(i);
+    // space (32), tab (9), LF (10), CR (13), VT (11), FF (12)
+    if (ch === 32 || ch === 9 || ch === 10 || ch === 13 || ch === 11 || ch === 12) {
+      i++;
+    } else {
+      return ch === 40; // '('
+    }
+  }
+  return false;
+}
+
+function isOnlyWhitespace(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const ch = text.charCodeAt(i);
+    if (ch !== 32 && ch !== 9 && ch !== 10 && ch !== 13 && ch !== 11 && ch !== 12) {
+      return false;
+    }
+  }
+  return text.length > 0;
 }
 
 const KEYWORDS = new Set([
@@ -27,30 +51,27 @@ const BUILTINS = new Set([
 const CONSTANTS = new Set(['True', 'False', 'None']);
 
 /**
- * Tokenizes and highlights Python source code to sanitized HTML.
+ * Tokenizes and highlights Python source code to sanitized HTML in O(n) time.
  */
 export function highlightPythonCode(code: string): string {
   if (!code) return '';
 
-  // Master regex pattern for Python lexical elements:
-  // 1: Multi-line strings ("""...""" or '''...''')
-  // 2: Single-line strings ("..." or '...' or f"..." or f'...')
-  // 3: Comments (#...)
-  // 4: Words / Identifiers
-  // 5: Numbers (hex, binary, float, int)
-  // 6: Operators & comparison
-  // 7: Punctuation (colons, commas, dots)
-  // 8: Parens / brackets
   const tokenRegex = /(f?"""[\s\S]*?"""|f?'''[\s\S]*?'''|f?"(?:\\.|[^"\\])*"|f?'(?:\\.|[^'\\])*')|(#[^\n]*)|(\b[a-zA-Z_]\w*\b)|(\b0[xX][0-9a-fA-F]+\b|\b0[bB][01]+\b|\b\d+(?:\.\d+)?\b)|(==|!=|<=|>=|->|\+=|-=|\*=|\/=|\/\/=|%=|\*\*=|(?:\/\/)|(?:\*\*)|[+\-*/%<>=&|^~])|([()[\]{}])|([:,;.])|([^\s\w#"'()[\]{}:,;.]+)/g;
 
   let lastIndex = 0;
   let html = '';
   let match: RegExpExecArray | null;
+  let afterDefKeyword = false;
 
   while ((match = tokenRegex.exec(code)) !== null) {
     const textBetween = code.substring(lastIndex, match.index);
     if (textBetween) {
       html += escapeHtml(textBetween);
+      if (!isOnlyWhitespace(textBetween)) {
+        afterDefKeyword = false;
+      }
+    } else if (match.index > 0) {
+      afterDefKeyword = false;
     }
     lastIndex = tokenRegex.lastIndex;
 
@@ -67,52 +88,55 @@ export function highlightPythonCode(code: string): string {
 
     if (strMatch) {
       html += `<span class="tok-str">${escapeHtml(strMatch)}</span>`;
+      afterDefKeyword = false;
     } else if (commentMatch) {
       html += `<span class="tok-comment">${escapeHtml(commentMatch)}</span>`;
+      afterDefKeyword = false;
     } else if (wordMatch) {
       if (KEYWORDS.has(wordMatch)) {
         html += `<span class="tok-kw">${escapeHtml(wordMatch)}</span>`;
+        afterDefKeyword = wordMatch === 'def';
       } else if (CONSTANTS.has(wordMatch)) {
         html += `<span class="tok-const">${escapeHtml(wordMatch)}</span>`;
+        afterDefKeyword = false;
       } else if (BUILTINS.has(wordMatch)) {
         html += `<span class="tok-builtin">${escapeHtml(wordMatch)}</span>`;
+        afterDefKeyword = false;
       } else if (wordMatch === 'self') {
         html += `<span class="tok-self">${escapeHtml(wordMatch)}</span>`;
+        afterDefKeyword = false;
       } else {
-        // Look ahead to check if followed by `(` (function call or def)
-        const restOfCode = code.substring(lastIndex);
-        const isFollowedByParen = /^\s*\(/.test(restOfCode);
-        // Look behind to check if preceded by `def `
-        const codeBefore = code.substring(0, match.index);
-        const isPrecededByDef = /\bdef\s+$/.test(codeBefore);
-
-        if (isPrecededByDef) {
+        if (afterDefKeyword) {
           html += `<span class="tok-fn-decl">${escapeHtml(wordMatch)}</span>`;
-        } else if (isFollowedByParen) {
+        } else if (isNextNonSpaceParen(code, lastIndex)) {
           html += `<span class="tok-fn-call">${escapeHtml(wordMatch)}</span>`;
         } else {
           html += `<span class="tok-var">${escapeHtml(wordMatch)}</span>`;
         }
+        afterDefKeyword = false;
       }
     } else if (numMatch) {
       html += `<span class="tok-num">${escapeHtml(numMatch)}</span>`;
+      afterDefKeyword = false;
     } else if (opMatch) {
       html += `<span class="tok-op">${escapeHtml(opMatch)}</span>`;
+      afterDefKeyword = false;
     } else if (bracketMatch) {
       html += `<span class="tok-bracket">${escapeHtml(bracketMatch)}</span>`;
+      afterDefKeyword = false;
     } else if (punctMatch) {
       html += `<span class="tok-punct">${escapeHtml(punctMatch)}</span>`;
+      afterDefKeyword = false;
     } else {
       html += escapeHtml(fullMatch);
+      afterDefKeyword = false;
     }
   }
 
-  // Trailing text
   if (lastIndex < code.length) {
     html += escapeHtml(code.substring(lastIndex));
   }
 
-  // Ensure trailing newline renders properly in pre tag
   if (code.endsWith('\n')) {
     html += '\n';
   }
@@ -133,7 +157,7 @@ const PSEUDO_KEYWORDS = new Set([
 ]);
 
 /**
- * Tokenizes and highlights formal academic pseudocode to sanitized HTML.
+ * Tokenizes and highlights formal academic pseudocode to sanitized HTML in O(n) time.
  */
 export function highlightPseudocode(code: string): string {
   if (!code) return '';
@@ -170,14 +194,10 @@ export function highlightPseudocode(code: string): string {
       const lower = wordMatch.toLowerCase();
       if (PSEUDO_KEYWORDS.has(lower)) {
         html += `<span class="tok-kw">${escapeHtml(wordMatch)}</span>`;
+      } else if (isNextNonSpaceParen(code, lastIndex)) {
+        html += `<span class="tok-fn-call">${escapeHtml(wordMatch)}</span>`;
       } else {
-        const restOfCode = code.substring(lastIndex);
-        const isFollowedByParen = /^\s*\(/.test(restOfCode);
-        if (isFollowedByParen) {
-          html += `<span class="tok-fn-call">${escapeHtml(wordMatch)}</span>`;
-        } else {
-          html += `<span class="tok-var">${escapeHtml(wordMatch)}</span>`;
-        }
+        html += `<span class="tok-var">${escapeHtml(wordMatch)}</span>`;
       }
     } else if (numMatch) {
       html += `<span class="tok-num">${escapeHtml(numMatch)}</span>`;

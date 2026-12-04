@@ -1,34 +1,46 @@
-# Privacy and Local Data Policy — Visual TDA
+# Política de Privacidad y Manejo de Datos — Visual TDA
 
-Visual TDA is an educational platform designed strictly under a **pure client-side static architecture**. It requires no user accounts, no login credentials, no email addresses, and contains zero tracking, analytics, or behavioral telemetry scripts.
+Visual TDA es una plataforma educativa estática alojada en **GitHub Pages** (`https://lucio-rm.github.io/visualtda/`). No cuenta con cuentas de usuario, inicio de sesión, cookies propias ni herramientas de analítica o seguimiento.
 
----
-
-## 1. Data Inventory
-
-| Data Item | Stored? | Storage Medium / Location | Purpose | Retention Period |
-| :--- | :--- | :--- | :--- | :--- |
-| **Student Python Code** | Yes | `sessionStorage` (`visual_tda_code_<id>`) | Preserves student's algorithm implementation across phase navigation tabs (`Discover` ↔ `Solve` ↔ `Understand`) without accidental loss. | Ephemeral: Automatically discarded when browser tab/session closes. |
-| **Learning Progress & Completion** | Yes | `localStorage` (`visual_tda_progress`) | Records exercises attempted, test case pass counts, and completed status so the catalog reflects progress. | Persistent until user explicitly clears site data or clicks reset in instructor tools. |
-| **UI Language Preference** | Yes | `localStorage` (`visual_tda_language`) | Remembers the selected interface language (`es` / `en`). | Persistent across browser sessions until site data is cleared. |
-| **UI Theme Preference** | Yes | `localStorage` (`visual_tda_theme`) | Remembers dark or light mode preference (`system` / `dark` / `light`). | Persistent across browser sessions until site data is cleared. |
-| **Instructor Mode State** | Yes | `localStorage` (`visual_tda_instructor_mode`) | Remembers whether instructor inspection mode is enabled for curriculum audits. | Persistent across browser sessions until site data is cleared. |
-| **User Identity / Accounts** | No | None | N/A — No registration or identity is collected. | Never stored. |
-| **Behavioral Analytics / Telemetry** | No | None | N/A — Zero third-party trackers, pixels, or telemetry beacons exist in the codebase. | Never collected. |
-| **Server-Side Logs / IP Addresses** | No | None (Static Hosting Only) | The application possesses no backend servers, databases, or API microservices. | Application collects zero logs. |
+Esta política distingue explícitamente entre:
+1. **Datos almacenados localmente en el navegador del usuario.**
+2. **Datos técnicos estándar procesados por el hosting estático y el CDN.**
+3. **Datos enviados voluntariamente por el usuario mediante el formulario de Feedback.**
 
 ---
 
-## 2. In-Browser Execution Isolation
+## 1. Inventario Verificable de Almacenamiento Local y Envíos
 
-- **Local Python Execution**: When executing student Python code via Pyodide, the code is evaluated strictly within a sandboxed Web Worker running in the user's browser via WebAssembly.
-- **Zero Transmission**: At no point is student code, input data, or execution outputs sent over the network to any backend server.
-- **Static Assets Only**: The application loads exclusively static assets (HTML, CSS, JavaScript, and Pyodide WebAssembly binaries from CDN).
+| Dato | Se almacena | Ubicación | Propósito | Retención |
+| :--- | :---: | :--- | :--- | :--- |
+| **Preferencia de idioma (`es`/`en`)** | Sí (local) | `localStorage` (`visual_tda_lang`) | Recordar el idioma elegido (español por defecto en primera visita). | Hasta que el usuario limpie los datos del navegador o use el borrado local en *Atajos / Exportar Trabajo*. |
+| **Tema visual (`dark`/`light`/`system`)** | Sí (local) | `localStorage` (`visual_tda_theme`) | Mantener el modo claro u oscuro elegido. | Hasta borrado manual de datos locales. |
+| **Preferencia de audio de traza** | Sí (local) | `localStorage` (`visual_tda_audio_enabled`) | Recordar si se habilitaron tonos suaves en la línea de tiempo. | Hasta borrado manual de datos locales. |
+| **Registros de progreso académico** | Sí (local) | `localStorage` (`visual_tda_student_progress_records`) | Registrar estado de cada ejercicio (`exploring`, `attempted`, `testing`, `passed`, `completed`) y conteo de pruebas. | Hasta borrado manual de datos locales. |
+| **Lista de ejercicios completados** | Sí (local) | `localStorage` (`visual_tda_completed_exercises`) | Mostrar insignias y barra global de progreso en el catálogo. | Hasta borrado manual de datos locales. |
+| **Historial de intentos y soluciones aprobadas** | Sí (local) | `localStorage` (`visual_tda_attempts_<id>`, `visual_tda_approved_solution_<id>`) | Permitir al estudiante consultar su código aprobado y hasta 50 intentos previos o exportarlos. | Hasta borrado manual de datos locales. |
+| **Borrador actual de código Python** | Sí (local, temporal) | `sessionStorage` (`visual_tda_code_<id>`) | Evitar pérdida del código al cambiar de fase o recargar (`F5`) en la misma pestaña. | Se elimina automáticamente al cerrar la pestaña o ventana. |
+| **Autochequeo temporal de recurrencia DP** | Sí (local, temporal) | `sessionStorage` | Conservar la ecuación ingresada por el estudiante durante la sesión de ejercicio DP. | Se elimina automáticamente al cerrar la pestaña o ventana. |
+| **Modo Docente (Presentación) y desbloqueos de sesión** | Sí (local, temporal) | `sessionStorage` (`visual_tda_instructor_presentation_session`, `visual_tda_session_unlocked_exercises`) | Mantener el modo demostración o desbloqueo voluntario de traza ante `F5` dentro de la misma pestaña, sin persistir en PCs compartidas. | Se elimina automáticamente al cerrar la pestaña o desactivar el modo. |
+| **Cookies / Analítica / Telemetría** | **No** | Ninguna | No se utilizan cookies ni scripts de medición de audiencia ni trackers de terceros. | No aplica. |
+| **Mensaje y correo opcional de Feedback** | Solo si el usuario envía el formulario | Enviado vía HTTPS a **FormSubmit (`formsubmit.co`)** → casilla del equipo mantenedor | Recibir reportes de errores o sugerencias de mejora y responder al remitente si ingresó correo (puede marcarse envío anónimo). | Depende de la gestión del servicio externo FormSubmit y de la bandeja del mantenedor hasta su atención o pedido de borrado. |
 
 ---
 
-## 3. User Control & Data Deletion
+## 2. Servicios Externos y Datos Técnicos de Red
 
-Users can wipe 100% of stored platform state at any time by:
-1. Clearing browser cookies and site data for the domain.
-2. Or running `localStorage.clear(); sessionStorage.clear(); location.reload();` from the browser developer tools console.
+1. **Hosting Estático (GitHub Pages — `lucio-rm.github.io`)**:
+   Al visitar el sitio, GitHub Pages recibe la información técnica habitual de cualquier petición HTTPS (dirección IP, `User-Agent`, fecha/hora y URL solicitada; el fragmento `#/...` después de `#` no se envía en las peticiones HTTP al servidor). Consultá la declaración de privacidad de GitHub para detalles de infraestructura.
+2. **Distribución de WebAssembly (jsDelivr — `https://cdn.jsdelivr.net/pyodide/v0.26.4/full/`)**:
+   Al ejecutar código en Python desde la pestaña *Resolver*, el navegador descarga los artefactos estáticos de Pyodide desde jsDelivr bajo `strict-origin-when-cross-origin`. **El código fuente Python y las salidas de prueba del alumno NO salen del navegador**; se procesan íntegramente en el dispositivo del usuario.
+3. **Procesamiento de Feedback (FormSubmit — `formsubmit.co`)**:
+   Solo cuando el estudiante o docente abre el modal *Consejos, Mejoras y Reporte de Bugs* y presiona **Enviar Mensaje**, se transmiten por HTTPS únicamente los campos del formulario: categoría, ejercicio en curso, descripción del mensaje y correo de contacto (omitido cuando se activa *"Enviar de forma anónima"*). El modal incluye un aviso explícito de privacidad antes del envío.
+
+---
+
+## 3. Computadoras Compartidas y Control de Datos por el Usuario
+
+Dado que el progreso, los intentos y el código aprobado permanecen en `localStorage` para ofrecer continuidad sin cuentas, en **computadoras compartidas de laboratorio o aulas** recomendamos borrar los datos antes de retirarse:
+
+- **Desde la interfaz de Visual TDA**: Abrir el botón **Atajos (?)** en el encabezado → pestaña **Exportar Trabajo** → sección **Computadora compartida / Datos locales** → **Borrar datos locales de este navegador** (con confirmación en dos pasos).
+- **Desde el navegador**: Borrar los datos de sitio para `lucio-rm.github.io` en la configuración de privacidad del navegador.
