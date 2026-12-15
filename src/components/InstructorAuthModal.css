@@ -18,8 +18,8 @@
   justify-content: center;
   width: 42px;
   height: 42px;
-  border-radius: var(--radius-md);
-  background-color: var(--info-bg, rgba(37, 99, 235, 0.12));
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-subtle);
   color: var(--accent);
   flex-shrink: 0;
 }
@@ -92,7 +92,7 @@
 
 .instructor-password-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  box-shadow: 0 0 0 2px rgba(var(--color-primary-rgb), 0.2);
 }
 
 .toggle-password-visibility {

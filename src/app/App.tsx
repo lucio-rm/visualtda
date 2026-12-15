@@ -22,7 +22,7 @@ const AppContent: React.FC = () => {
   const { completedCount, totalExercisesCount, records, isCompleted } = useStudentProgress();
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem('visual_tda_theme');
-    return (saved as ThemeMode) || 'dark';
+    return (saved as ThemeMode) || 'light';
   });
 
   const { route, navigateToCatalog, navigateToCategory, navigateToExercise } = useHashRoute();
@@ -121,33 +121,42 @@ const AppContent: React.FC = () => {
         ) : !selectedExercise ? (
           <>
             <section className="welcome-banner">
-              <h2>{t(dict.welcomeTitle)}</h2>
-              <p>{t(dict.welcomeLead)}</p>
-
-              {/* Student Progress Bar */}
-              <div className="student-overall-progress-card">
-                <div className="progress-header-row">
-                  <span className="progress-title">
-                    {language === 'es' ? 'Progreso de Dominio Académico' : 'Academic Mastery Progress'}:
+              <div className="welcome-masthead">
+                <div className="welcome-masthead-copy">
+                  <span className="welcome-eyebrow">
+                    {language === 'es'
+                      ? 'Teoría de Algoritmos · Cuaderno Interactivo de Estudio'
+                      : 'Theory of Algorithms · Interactive Study Workbench'}
                   </span>
-                  <span className="progress-stats">
-                    <strong>{completedCount}</strong> / {totalExercisesCount} {language === 'es' ? 'ejercicios completados' : 'exercises completed'} ({progressPercent}%)
-                  </span>
+                  <h2>{t(dict.welcomeTitle)}</h2>
+                  <p>{t(dict.welcomeLead)}</p>
                 </div>
-                <div className="progress-track" role="progressbar" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
+
+                {/* Course Progress Summary */}
+                <div className="student-overall-progress-card">
+                  <div className="progress-header-row">
+                    <span className="progress-title">
+                      {language === 'es' ? 'Avance del programa' : 'Course progress'}
+                    </span>
+                    <span className="progress-stats">
+                      <strong>{completedCount}</strong> / {totalExercisesCount} ({progressPercent}%)
+                    </span>
+                  </div>
+                  <div className="progress-track" role="progressbar" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
+                  </div>
                 </div>
               </div>
 
               {inProgressExercise ? (
                 <div className="recommended-start-card">
                   <div className="recommended-text">
-                    <span className="recommended-tag">{language === 'es' ? 'CONTINUAR APRENDIENDO' : 'CONTINUE LEARNING'}</span>
+                    <span className="recommended-tag">{language === 'es' ? 'En curso' : 'In progress'}</span>
                     <h4>{formatTitleSpacing(t(inProgressExercise.title))}</h4>
                     <p>
                       {language === 'es'
-                        ? `Tu progreso actual en este problema está registrado. Retomá la exploración o implementación formal.`
-                        : `Your progress on this problem is active. Resume your visual exploration or formal code solution.`}
+                        ? 'Retomá la exploración visual o tu implementación en Python desde donde la dejaste.'
+                        : 'Resume your visual exploration or Python implementation right where you left off.'}
                     </p>
                   </div>
                   <button
@@ -170,12 +179,12 @@ const AppContent: React.FC = () => {
               ) : completedCount === 0 ? (
                 <div className="recommended-start-card">
                   <div className="recommended-text">
-                    <span className="recommended-tag">{language === 'es' ? 'PUNTO DE PARTIDA SUGERIDO' : 'RECOMMENDED START'}</span>
+                    <span className="recommended-tag">{language === 'es' ? 'Lectura inicial sugerida' : 'Suggested starting exercise'}</span>
                     <h4>{formatTitleSpacing(language === 'es' ? 'Selección de Intervalos (Algoritmos Greedy)' : 'Interval Scheduling (Greedy Algorithms)')}</h4>
                     <p>
                       {language === 'es'
-                        ? 'Explorá por qué las heurísticas intuitivas (menor duración, inicio temprano) fallan con contraejemplos interactivos, y cómo Earliest Finish Time garantiza el óptimo global mediante argumento de intercambio.'
-                        : 'Explore why intuitive greedy heuristics fail with interactive counterexamples, and how Earliest Finish Time guarantees the global optimum via exchange argument.'}
+                        ? 'Compará heurísticas intuitivas mediante contraejemplos y analizá por qué el criterio de fin más temprano alcanza el óptimo por argumento de intercambio.'
+                        : 'Compare intuitive heuristics through counterexamples and analyze why Earliest Finish Time achieves optimality via an exchange argument.'}
                     </p>
                   </div>
                   <button
@@ -183,13 +192,13 @@ const AppContent: React.FC = () => {
                     className="btn-start-recommended"
                     onClick={() => handleSelectExercise('interval-scheduling', 'discover')}
                   >
-                    {language === 'es' ? 'Comenzar con Intervalos (Descubrir) →' : 'Start with Intervals (Discover) →'}
+                    {language === 'es' ? 'Abrir Selección de Intervalos →' : 'Open Interval Scheduling →'}
                   </button>
                 </div>
               ) : nextCurricularExercise ? (
                 <div className="recommended-start-card">
                   <div className="recommended-text">
-                    <span className="recommended-tag">{language === 'es' ? 'SIGUIENTE EN LA CURRÍCULA' : 'NEXT IN CURRICULUM'}</span>
+                    <span className="recommended-tag">{language === 'es' ? 'Siguiente en el programa' : 'Next in syllabus'}</span>
                     <h4>{formatTitleSpacing(t(nextCurricularExercise.title))}</h4>
                     <p>{t(nextCurricularExercise.subtitle)}</p>
                   </div>
@@ -198,7 +207,7 @@ const AppContent: React.FC = () => {
                     className="btn-start-recommended"
                     onClick={() => handleSelectExercise(nextCurricularExercise.id, 'discover')}
                   >
-                    {language === 'es' ? 'Iniciar siguiente ejercicio →' : 'Start next exercise →'}
+                    {language === 'es' ? 'Abrir siguiente ejercicio →' : 'Open next exercise →'}
                   </button>
                 </div>
               ) : null}

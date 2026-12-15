@@ -166,26 +166,25 @@ export const ExerciseList: React.FC<ExerciseListProps> = ({
           {matchingTrack && (
             <div className="track-header-card">
               <div className="track-header-top">
-                <span className="track-badge">
-                  {language === 'es' ? `Ruta de Estudio #${matchingTrack.trackNumber}` : `Study Track #${matchingTrack.trackNumber}`}
+                <span className="track-section-num">
+                  § {String(matchingTrack.trackNumber).padStart(2, '0')}
                 </span>
-                <span className="track-book-ref">{t(matchingTrack.bookReference)}</span>
+                <span className="track-book-ref">
+                  Kleinberg &amp; Tardos · {t(matchingTrack.bookReference)}
+                </span>
               </div>
-              <h3 className="track-title">
-                <span className="badge badge-technique" style={{ fontSize: '0.8rem' }}>
-                  {matchingTrack.code}
+              <div className="track-title-row">
+                <h3 className="track-title">
+                  <span className="badge badge-technique">{matchingTrack.code}</span>
+                  <span>{formatTitleSpacing(t(matchingTrack.title))}</span>
+                </h3>
+                <span className="track-count-badge">
+                  {completedCount}/{exercises.length} {language === 'es' ? 'completados' : 'completed'} ({progressPct}%)
                 </span>
-                <span>{formatTitleSpacing(t(matchingTrack.title))}</span>
-              </h3>
+              </div>
               <p className="track-desc">{t(matchingTrack.description)}</p>
-              <div className="track-progress-bar-container">
-                <div className="track-progress-info">
-                  <span>{language === 'es' ? 'Progreso en este paradigma:' : 'Paradigm progress:'}</span>
-                  <strong>{completedCount} / {exercises.length} {language === 'es' ? 'completados' : 'completed'} ({progressPct}%)</strong>
-                </div>
-                <div className="track-progress-rail">
-                  <div className="track-progress-fill" style={{ width: `${progressPct}%` }} />
-                </div>
+              <div className="track-progress-rail" aria-hidden="true">
+                <div className="track-progress-fill" style={{ width: `${progressPct}%` }} />
               </div>
             </div>
           )}
@@ -218,34 +217,25 @@ export const ExerciseList: React.FC<ExerciseListProps> = ({
           <section key={track.id} className="paradigm-track-section" aria-labelledby={`track-${track.id}-title`}>
             <div className="track-header-card">
               <div className="track-header-top">
-                <span className="track-badge">
-                  {language === 'es' ? `Ruta de Estudio #${track.trackNumber}` : `Study Track #${track.trackNumber}`}
+                <span className="track-section-num">
+                  § {String(track.trackNumber).padStart(2, '0')}
                 </span>
-                <span className="track-book-ref">{t(track.bookReference)}</span>
+                <span className="track-book-ref">
+                  Kleinberg &amp; Tardos · {t(track.bookReference)}
+                </span>
               </div>
               <div className="track-title-row">
                 <h3 id={`track-${track.id}-title`} className="track-title">
-                  <span className="badge badge-technique" style={{ fontSize: '0.8rem' }}>
-                    {track.code}
-                  </span>
+                  <span className="badge badge-technique">{track.code}</span>
                   <span>{formatTitleSpacing(t(track.title))}</span>
                 </h3>
                 <span className="track-count-badge">
-                  {trackExercises.length} {language === 'es' ? 'ejercicios' : 'exercises'}
+                  {completedCount}/{trackExercises.length} {language === 'es' ? 'completados' : 'completed'} ({progressPct}%)
                 </span>
               </div>
               <p className="track-desc">{t(track.description)}</p>
-
-              <div className="track-progress-bar-container">
-                <div className="track-progress-info">
-                  <span>{language === 'es' ? 'Dominio del paradigma:' : 'Paradigm mastery:'}</span>
-                  <strong>
-                    {completedCount} / {trackExercises.length} {language === 'es' ? 'completados' : 'completed'} ({progressPct}%)
-                  </strong>
-                </div>
-                <div className="track-progress-rail">
-                  <div className="track-progress-fill" style={{ width: `${progressPct}%` }} />
-                </div>
+              <div className="track-progress-rail" aria-hidden="true">
+                <div className="track-progress-fill" style={{ width: `${progressPct}%` }} />
               </div>
             </div>
 
@@ -267,7 +257,7 @@ export const ExerciseList: React.FC<ExerciseListProps> = ({
 
   return (
     <div className="catalog-view-wrapper">
-      <div className="catalog-view-mode-bar" style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1.25rem' }}>
+      <div className="catalog-view-mode-bar">
         <div className="segmented-control" role="group" aria-label={language === 'es' ? 'Modo de visualización del catálogo' : 'Catalog view mode'}>
           <button
             type="button"
@@ -275,7 +265,15 @@ export const ExerciseList: React.FC<ExerciseListProps> = ({
             onClick={() => setCatalogViewMode('grid')}
             aria-pressed={catalogViewMode === 'grid'}
           >
-            <span>⊞ {language === 'es' ? 'Rutas y Cuadrícula' : 'Tracks & Grid'}</span>
+            <span className="catalog-mode-btn-label">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="5" height="5" rx="0.5" />
+                <rect x="9.5" y="1.5" width="5" height="5" rx="0.5" />
+                <rect x="1.5" y="9.5" width="5" height="5" rx="0.5" />
+                <rect x="9.5" y="9.5" width="5" height="5" rx="0.5" />
+              </svg>
+              {language === 'es' ? 'Rutas y Cuadrícula' : 'Tracks & Grid'}
+            </span>
           </button>
           <button
             type="button"
@@ -283,7 +281,7 @@ export const ExerciseList: React.FC<ExerciseListProps> = ({
             onClick={() => setCatalogViewMode('graph')}
             aria-pressed={catalogViewMode === 'graph'}
           >
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+            <span className="catalog-mode-btn-label">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <circle cx="18" cy="5" r="3" />
                 <circle cx="6" cy="12" r="3" />

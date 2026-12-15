@@ -515,7 +515,7 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
           {/* Partition split line */}
           <line x1="120" y1="15" x2="120" y2="105" stroke="var(--border, #475569)" strokeWidth="1.5" strokeDasharray="4 4" />
           {/* Left partition: Independent Set S */}
-          <rect x="35" y="35" width="75" height="60" rx="6" fill="rgba(99, 102, 241, 0.15)" stroke="var(--accent, #6366f1)" strokeWidth="1.5" />
+          <rect x="35" y="35" width="75" height="60" rx="6" fill="var(--accent-subtle)" stroke="var(--accent)" strokeWidth="1.5" />
           <circle cx="55" cy="55" r="7" fill="var(--accent, #6366f1)" />
           <circle cx="85" cy="75" r="7" fill="var(--accent, #6366f1)" />
           <text x="72" y="47" textAnchor="middle" fill="var(--accent, #6366f1)" fontSize="13" fontWeight="bold">S (Indep. Set)</text>

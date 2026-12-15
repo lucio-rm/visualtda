@@ -3,132 +3,146 @@
 .light,
 .light-theme {
   /* =========================================================================
-   * RADIX COLORS SYSTEMATIC 12-STEP PALETTE (LIGHT THEME)
-   * Guaranteed WCAG AA / AAA contrast steps for algorithmic education workbench
+   * BASE 12-STEP SCALES (LIGHT EDITORIAL THEME — WCAG AA / AAA VERIFIED)
    * ========================================================================= */
 
-  /* Neutral: Radix Slate */
-  --slate-1: #fcfcfd;
-  --slate-2: #f9f9fb;
-  --slate-3: #f0f0f3;
-  --slate-4: #e8e8ec;
-  --slate-5: #e0e1e6;
-  --slate-6: #d9d9e0;
-  --slate-7: #cdced6;
-  --slate-8: #b9bbc6;
-  --slate-9: #8b8d98;
-  --slate-10: #80838d;
-  --slate-11: #555962;
-  --slate-12: #1c2024;
+  /* Neutral: Warm Stone Slate */
+  --slate-1: #fcfbf9;
+  --slate-2: #f7f5f0;
+  --slate-3: #efede6;
+  --slate-4: #e6e3da;
+  --slate-5: #ddd9ce;
+  --slate-6: #d5d0c5;
+  --slate-7: #c5bfb2;
+  --slate-8: #aba598;
+  --slate-9: #86827a;
+  --slate-10: #75726b;
+  --slate-11: #52555a;
+  --slate-12: #181a1c;
 
-  /* Accent / Primary: Radix Indigo */
-  --indigo-1: #fdfdfe;
-  --indigo-2: #f7f9ff;
-  --indigo-3: #edf2fe;
-  --indigo-4: #e1e9ff;
-  --indigo-5: #d2deff;
-  --indigo-6: #c1d0ff;
-  --indigo-7: #abbdf9;
-  --indigo-8: #8da4ef;
-  --indigo-9: #3e63dd;
-  --indigo-10: #3358d4;
-  --indigo-11: #3a5bc7;
-  --indigo-12: #1f2d5c;
+  /* Primary Scale (kept under --indigo-* alias for backward token compatibility): Oxford Prussian Ink */
+  --indigo-1: #fafcfe;
+  --indigo-2: #f2f6fa;
+  --indigo-3: #e8eff4;
+  --indigo-4: #d8e5ee;
+  --indigo-5: #c3d7e6;
+  --indigo-6: #a8c5db;
+  --indigo-7: #85aecb;
+  --indigo-8: #4f7d9c;
+  --indigo-9: #1b4d6e;
+  --indigo-10: #143b56;
+  --indigo-11: #16405c;
+  --indigo-12: #0e283a;
 
-  /* Success / Optimal / Passed: Radix Grass */
-  --grass-1: #fbfefb;
-  --grass-2: #f5fbf5;
-  --grass-3: #e9f6e9;
-  --grass-4: #daf1db;
-  --grass-5: #c9e8ca;
-  --grass-6: #b2ddb5;
-  --grass-7: #94ce9a;
-  --grass-8: #65ba74;
-  --grass-9: #46a758;
-  --grass-10: #3e9b4f;
-  --grass-11: #2a7e3b;
-  --grass-12: #203c25;
+  /* Success / Optimal / Passed: Viridian Forest Ink */
+  --grass-1: #fafdfb;
+  --grass-2: #f2f9f5;
+  --grass-3: #eaf4ee;
+  --grass-4: #d8ecdf;
+  --grass-5: #c3e1ce;
+  --grass-6: #aad3ba;
+  --grass-7: #96c7ab;
+  --grass-8: #5ea37c;
+  --grass-9: #277d4f;
+  --grass-10: #1f6a43;
+  --grass-11: #1f6a43;
+  --grass-12: #143a26;
 
-  /* Danger / Conflict / Invalid / Rejected: Radix Tomato */
+  /* Danger / Conflict / Invalid / Rejected: Editorial Carmine Ink */
   --tomato-1: #fffcfc;
-  --tomato-2: #fff8f7;
-  --tomato-3: #feebe7;
-  --tomato-4: #ffdcd3;
-  --tomato-5: #ffcdc2;
-  --tomato-6: #fdbdaf;
-  --tomato-7: #f5a898;
-  --tomato-8: #ec8e7b;
-  --tomato-9: #e54d2e;
-  --tomato-10: #dd4425;
-  --tomato-11: #d13415;
-  --tomato-12: #5c271f;
+  --tomato-2: #fdf6f5;
+  --tomato-3: #fcf0ee;
+  --tomato-4: #f8ddd9;
+  --tomato-5: #f2c8c2;
+  --tomato-6: #e6aba5;
+  --tomato-7: #db948c;
+  --tomato-8: #cc7369;
+  --tomato-9: #c73226;
+  --tomato-10: #b42318;
+  --tomato-11: #b42318;
+  --tomato-12: #521410;
 
-  /* Warning / Active / Evaluating: Radix Amber */
-  --amber-1: #fefdfb;
-  --amber-2: #fefbe9;
-  --amber-3: #fff7c2;
-  --amber-4: #ffee9c;
-  --amber-5: #fbe577;
-  --amber-6: #f3d673;
-  --amber-7: #e9c162;
-  --amber-8: #e2a336;
-  --amber-9: #ffc53d;
-  --amber-10: #ffba18;
-  --amber-11: #ab6400;
-  --amber-12: #4f3422;
+  /* Warning / Active / Evaluating: Ochre Umber Ink */
+  --amber-1: #fefdf9;
+  --amber-2: #fdf9ee;
+  --amber-3: #faf2e1;
+  --amber-4: #f5e5c1;
+  --amber-5: #eed59e;
+  --amber-6: #e5c47f;
+  --amber-7: #dfbc76;
+  --amber-8: #c7902a;
+  --amber-9: #e0a126;
+  --amber-10: #d19116;
+  --amber-11: #8c4f00;
+  --amber-12: #281600;
 
   /* =========================================================================
-   * SEMANTIC WORKSPACE & CARD TOKENS (LIGHT THEME)
+   * SEMANTIC WORKSPACE & EDITORIAL PAPER TOKENS (LIGHT THEME)
    * ========================================================================= */
-  --bg: #ccd3de;                        /* Deep cool slate desk canvas - unmistakable visual separation from white cards */
-  --surface: #ffffff;                   /* #ffffff Pure white elevated card surface (crisp card pop) */
-  --surface-raised: #ffffff;
-  --surface-light: #ffffff;
-  --surface-hover: #f0f4fa;             /* Distinct hover tint */
-  --surface-active: #e2e8f2;            /* Distinct pressed tint */
-  --canvas-bg: #eaeff6;                 /* Recessed interactive workbench inside white card */
+  --bg: #f4f2ec;                        /* Warm editorial vellum desk */
+  --surface: #ffffff;                   /* Crisp paper sheet */
+  --surface-raised: #fcfbf8;
+  --surface-light: #fcfbf8;
+  --surface-hover: #f0ede5;             /* Subtle warm stone hover */
+  --surface-active: #e5e1d6;            /* Pressed warm stone */
+  --canvas-bg: #efede6;                 /* Recessed drafting workbench */
 
-  --border: #a8b4c6;                    /* Clear, visible component border (1.5px) */
-  --border-strong: #8a96a8;             /* Interactive border */
-  --border-subtle: #c4ccda;             /* Card divider */
-  --border-muted: #d4dae5;              /* Soft divider */
-  --border-hover: #707a8a;
+  --border: #d5d0c5;                    /* Architectural warm rule */
+  --border-strong: #999386;             /* Strong structural rule */
+  --border-subtle: #e5e1d8;             /* Light hairline divider */
+  --border-muted: #ebe7de;
+  --border-hover: #6e695f;
 
-  --text: var(--slate-12);              /* #1c2024 High-contrast primary text (16.4:1 on card, 11.9:1 on bg) */
-  --text-muted: var(--slate-11);        /* #555962 Secondary text (7.0:1 on card, 5.1:1 on bg) */
+  --text: #181a1c;                      /* Primary typographic ink (17.4:1 on paper, 15.6:1 on desk) */
+  --text-muted: #52555a;                /* Secondary graphite ink (7.5:1 on paper, 6.7:1 on desk) */
 
-  /* Primary Interactive / Accent */
-  --accent: var(--indigo-9);            /* #3e63dd Main clickable solid fill */
-  --accent-hover: var(--indigo-10);     /* #3358d4 */
-  --accent-contrast: #ffffff;           /* White text on accent (5.2:1 contrast) */
-  --accent-subtle: var(--indigo-3);     /* #edf2fe Tint background */
-  --accent-text: var(--indigo-11);      /* #3a5bc7 High-contrast text on light surfaces */
-  --accent-light: var(--indigo-8);
+  /* Primary Interactive / Accent: Oxford Prussian Blue-Teal */
+  --accent: #1b4d6e;                    /* 9.0:1 AAA contrast on white */
+  --accent-solid: #1b4d6e;
+  --accent-hover: #143b56;
+  --accent-contrast: #ffffff;           /* 9.0:1 AAA contrast on solid accent */
+  --accent-subtle: #e8eff4;
+  --accent-text: #16405c;
+  --accent-light: #4f7d9c;
 
   /* Status: Success / Optimal / Passed */
-  --success: var(--grass-11);           /* #2a7e3b High-contrast text & indicator (5.1:1 contrast) */
-  --success-solid: var(--grass-11);     /* #2a7e3b Solid button fill with white text (5.1:1 contrast) */
-  --success-bg: var(--grass-3);         /* #e9f6e9 Tint background */
-  --success-border: var(--grass-7);     /* #94ce9a */
+  --success: #1f6a43;                   /* 6.56:1 contrast on white */
+  --success-solid: #1f6a43;
+  --success-bg: #eaf4ee;
+  --success-border: #96c7ab;
   --success-contrast: #ffffff;
 
   /* Status: Danger / Conflict / Invalid / Rejected */
-  --error: var(--tomato-11);            /* #d13415 High-contrast text & indicator (4.9:1 contrast) */
-  --error-solid: var(--tomato-11);      /* #d13415 Solid button fill with white text (4.9:1 contrast) */
-  --error-bg: var(--tomato-3);          /* #feebe7 Tint background */
-  --error-border: var(--tomato-7);      /* #f5a898 */
+  --error: #b42318;                     /* 6.57:1 contrast on white */
+  --error-solid: #b42318;
+  --error-bg: #fcf0ee;
+  --error-border: #e6aba5;
   --error-contrast: #ffffff;
 
   /* Status: Warning / Active / Evaluating */
-  --warning: var(--amber-11);           /* #ab6400 High-contrast text (5.6:1 contrast) */
-  --warning-solid: var(--amber-9);      /* #ffc53d Solid fill */
-  --warning-bg: var(--amber-3);         /* #fff7c2 Tint background */
-  --warning-border: var(--amber-7);     /* #e9c162 */
-  --warning-contrast: var(--amber-12);  /* #4f3422 Dark text on bright amber (7.2:1 contrast) */
+  --warning: #8c4f00;                   /* 6.49:1 contrast on white */
+  --warning-solid: #e0a126;
+  --warning-bg: #faf2e1;
+  --warning-border: #dfbc76;
+  --warning-contrast: #281600;          /* 7.71:1 contrast on amber solid */
 
-  --code-bg: #f5f6fa;                   /* Crisp light editor background */
-  --code-border: #cbd0da;               /* Clean code border */
-  --shadow-card: 0 2px 8px -2px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
+  --code-bg: #f8f7f3;                   /* Warm paper code surface */
+  --code-border: #d5d0c5;
+  --shadow-card: 0 1px 2px rgba(24, 26, 28, 0.05);
+
+  /* Syntax Highlighting Tokens (Light Paper Calibrated) */
+  --syntax-kw: #7c2d5e;
+  --syntax-fn: #6b4c11;
+  --syntax-builtin: #1b5670;
+  --syntax-const: #1b4d6e;
+  --syntax-self: #243b53;
+  --syntax-str: #8f2d1e;
+  --syntax-num: #1f6a43;
+  --syntax-comment: #5c625e;
+  --syntax-op: #2c3136;
+  --syntax-bracket: #444b52;
+  --syntax-punct: #5c6268;
+  --syntax-var: #181a1c;
 
   /* Spacing Scale (8px rhythm) */
   --space-1: 4px;
@@ -159,11 +173,11 @@
   --info: var(--accent);
   --info-bg: var(--accent-subtle);
 
-  /* Graph Visualization Tokens (Pitch-solid high contrast, >= 14:1 against canvas) */
-  --graph-edge: var(--slate-12);         /* #1c2024 Solid high-contrast edge */
-  --graph-edge-subtle: var(--slate-10);  /* #80838d Secondary / unvisited edge */
+  /* Graph Visualization Tokens (High contrast >= 14:1 against canvas) */
+  --graph-edge: #181a1c;
+  --graph-edge-subtle: #75726b;
   --graph-node-bg: #ffffff;
-  --graph-node-border: var(--slate-12);
+  --graph-node-border: #181a1c;
 
   /* Semantic Algorithm State Tokens */
   --state-normal: var(--text-muted);
@@ -173,33 +187,34 @@
   --state-candidate-bg: var(--warning-bg);
   --state-selected: var(--success);
   --state-selected-bg: var(--success-bg);
-  --state-rejected: var(--slate-10);
-  --state-rejected-bg: var(--slate-4);
+  --state-rejected: #75726b;
+  --state-rejected-bg: #e6e3da;
   --state-conflict: var(--error);
   --state-conflict-bg: var(--error-bg);
   --state-solution: var(--success);
   --state-solution-bg: var(--success-bg);
-  --state-visited: var(--slate-11);
+  --state-visited: #52555a;
   --state-pruned: var(--error);
   --state-pruned-bg: var(--error-bg);
 
-  /* Visualizer Board & Chessboard Tokens (WCAG 5.65:1 contrast between squares) */
-  --board-bg: var(--slate-3);            /* #f0f0f3 Workbench framing */
-  --board-cell-light: var(--slate-2);    /* #f9f9fb Light square */
-  --board-cell-dark: var(--slate-11);    /* #60646c Dark square -> 5.65:1 contrast against light square! */
-  --board-border: var(--slate-8);        /* #b9bbc6 Internal grid lines */
-  --board-border-strong: var(--slate-12);/* #1c2024 Outer framing bezel */
-  --board-text: var(--slate-12);         /* #1c2024 on light cell (15.6:1 contrast) */
-  --board-text-light: #ffffff;           /* #ffffff on dark cell (5.94:1 contrast) */
-  --board-text-muted: var(--slate-10);
-  --board-hover: var(--indigo-4);
-  --board-active: var(--indigo-9);
-  --board-accent: var(--indigo-9);
-  --board-candidate: var(--amber-4);
-  --board-conflict: var(--tomato-4);
-  --board-solution: var(--grass-4);
+  /* Visualizer Board & Chessboard Tokens (6.73:1 contrast between squares) */
+  --board-bg: #efede6;
+  --board-cell-light: #f7f5ef;
+  --board-cell-dark: #585650;
+  --board-border: #b8b3a8;
+  --board-border-strong: #181a1c;
+  --board-text: #181a1c;
+  --board-text-light: #ffffff;
+  --board-text-muted: #75726b;
+  --board-hover: #d8e5ee;
+  --board-active: #1b4d6e;
+  --board-accent: #1b4d6e;
+  --board-candidate: #f5e5c1;
+  --board-conflict: #f8ddd9;
+  --board-solution: #d8ecdf;
 
   /* Typography */
+  --font-serif: 'Source Serif 4', 'Iowan Old Style', 'Charter', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
   --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
 
@@ -212,157 +227,170 @@
   --text-2xl: 1.5rem;
 
   /* Animation & Transition Tokens */
-  --transition-fast: 0.15s ease;
-  --transition-normal: 0.25s ease;
-  --transition-slow: 0.4s ease;
+  --transition-fast: 0.14s ease;
+  --transition-normal: 0.22s ease;
+  --transition-slow: 0.35s ease;
 
-  /* Extended Radius & Border Tokens */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Architectural Radius Tokens */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 6px;
   --radius-full: 9999px;
 
   /* Primary Brand Aliases */
   --primary: var(--accent);
   --primary-bg: var(--accent-subtle);
-  --color-primary-rgb: 62, 99, 221;
+  --color-primary-rgb: 27, 77, 110;
   --color-danger: var(--error);
 
-  --shadow-sm: 0 1px 2px rgba(28, 32, 36, 0.06);
-  --shadow-md: 0 4px 6px -1px rgba(28, 32, 36, 0.1), 0 2px 4px -2px rgba(28, 32, 36, 0.06);
-  --shadow-lg: 0 10px 15px -3px rgba(28, 32, 36, 0.12), 0 4px 6px -4px rgba(28, 32, 36, 0.06);
-  --max-width: 1440px;
+  --shadow-sm: 0 1px 2px rgba(24, 26, 28, 0.05);
+  --shadow-md: 0 3px 10px -2px rgba(24, 26, 28, 0.08), 0 1px 3px rgba(24, 26, 28, 0.05);
+  --shadow-lg: 0 12px 24px -6px rgba(24, 26, 28, 0.14), 0 2px 6px rgba(24, 26, 28, 0.06);
+  --max-width: 1380px;
 }
 
 /* =========================================================================
- * RADIX COLORS SYSTEMATIC 12-STEP PALETTE (DARK THEME)
+ * DARK CHALKBOARD / NIGHT DRAFTING THEME (WCAG AA / AAA VERIFIED)
  * ========================================================================= */
 [data-theme='dark'],
 .dark,
 .dark-theme {
-  /* Neutral: Radix Slate Dark */
-  --slate-1: #111113;
-  --slate-2: #18191b;
-  --slate-3: #212225;
-  --slate-4: #272a2d;
-  --slate-5: #2e3135;
-  --slate-6: #363a3f;
-  --slate-7: #43484e;
-  --slate-8: #5a6169;
-  --slate-9: #696e77;
-  --slate-10: #777b84;
-  --slate-11: #b0b4ba;
-  --slate-12: #edeef0;
+  /* Neutral: Charcoal Slate Dark */
+  --slate-1: #131517;
+  --slate-2: #16181b;
+  --slate-3: #1b1e22;
+  --slate-4: #22262b;
+  --slate-5: #292e34;
+  --slate-6: #333840;
+  --slate-7: #414852;
+  --slate-8: #5e656f;
+  --slate-9: #727984;
+  --slate-10: #878e98;
+  --slate-11: #aeb3b9;
+  --slate-12: #eceae4;
 
-  /* Accent / Primary: Radix Indigo Dark */
-  --indigo-1: #11131f;
-  --indigo-2: #141726;
-  --indigo-3: #182449;
-  --indigo-4: #1d2e62;
-  --indigo-5: #253974;
-  --indigo-6: #304384;
-  --indigo-7: #3a4f97;
-  --indigo-8: #435db1;
-  --indigo-9: #3e63dd;
-  --indigo-10: #5472e4;
-  --indigo-11: #9eb1ff;
-  --indigo-12: #d6e1ff;
+  /* Primary Scale (Prussian / Technical Chalk Cyan Dark) */
+  --indigo-1: #0e161d;
+  --indigo-2: #121f29;
+  --indigo-3: #162936;
+  --indigo-4: #1b3446;
+  --indigo-5: #204259;
+  --indigo-6: #26516e;
+  --indigo-7: #2c6285;
+  --indigo-8: #387aa3;
+  --indigo-9: #1b577d;
+  --indigo-10: #236894;
+  --indigo-11: #7fc1e8;
+  --indigo-12: #d6ecf8;
 
-  /* Success / Optimal / Passed: Radix Grass Dark */
-  --grass-1: #0e1511;
-  --grass-2: #141a15;
-  --grass-3: #1b2a1e;
-  --grass-4: #1d3a24;
-  --grass-5: #25482d;
-  --grass-6: #2d5736;
-  --grass-7: #366740;
-  --grass-8: #3e7949;
-  --grass-9: #46a758;
-  --grass-10: #53b365;
-  --grass-11: #71d083;
-  --grass-12: #c2f0c2;
+  /* Success / Optimal / Passed: Viridian Dark */
+  --grass-1: #0d1610;
+  --grass-2: #121f17;
+  --grass-3: #16291e;
+  --grass-4: #1b3827;
+  --grass-5: #234932;
+  --grass-6: #2b5a3d;
+  --grass-7: #2e6240;
+  --grass-8: #3d8255;
+  --grass-9: #3b9d5d;
+  --grass-10: #4ab06e;
+  --grass-11: #6fd18b;
+  --grass-12: #c9f0d4;
 
-  /* Danger / Conflict / Invalid / Rejected: Radix Tomato Dark */
-  --tomato-1: #181111;
-  --tomato-2: #1f1513;
-  --tomato-3: #391714;
-  --tomato-4: #4e1511;
-  --tomato-5: #5e1c16;
-  --tomato-6: #6e2920;
-  --tomato-7: #853a2d;
-  --tomato-8: #ac4d39;
-  --tomato-9: #e54d2e;
-  --tomato-10: #ec6142;
-  --tomato-11: #ff977d;
-  --tomato-12: #fbd3cb;
+  /* Danger / Conflict / Invalid / Rejected: Carmine Dark */
+  --tomato-1: #191111;
+  --tomato-2: #211514;
+  --tomato-3: #311714;
+  --tomato-4: #471c17;
+  --tomato-5: #59231d;
+  --tomato-6: #6b2b23;
+  --tomato-7: #7a3228;
+  --tomato-8: #a3473a;
+  --tomato-9: #e04f35;
+  --tomato-10: #ea654d;
+  --tomato-11: #ff9680;
+  --tomato-12: #fbd5cd;
 
-  /* Warning / Active / Evaluating: Radix Amber Dark */
-  --amber-1: #16120c;
-  --amber-2: #1d180f;
-  --amber-3: #302008;
-  --amber-4: #3f2700;
-  --amber-5: #4d3000;
-  --amber-6: #5c3d05;
-  --amber-7: #714f19;
-  --amber-8: #8f6424;
-  --amber-9: #ffc53d;
-  --amber-10: #ffd60a;
-  --amber-11: #ffca16;
-  --amber-12: #ffe7b3;
+  /* Warning / Active / Evaluating: Ochre Gold Dark */
+  --amber-1: #16120b;
+  --amber-2: #1f190e;
+  --amber-3: #2b200a;
+  --amber-4: #3c2b0a;
+  --amber-5: #4c370d;
+  --amber-6: #5d4413;
+  --amber-7: #6e5018;
+  --amber-8: #946c22;
+  --amber-9: #f5b82e;
+  --amber-10: #ffc43d;
+  --amber-11: #ffca3a;
+  --amber-12: #fae6b4;
 
-  /* =========================================================================
-   * SEMANTIC WORKSPACE & CARD TOKENS (DARK THEME)
-   * ========================================================================= */
-  --bg: var(--slate-1);                 /* #111113 App page background */
-  --surface: var(--slate-3);            /* #212225 Distinct elevated card surface */
-  --surface-raised: var(--slate-4);     /* #272a2d */
-  --surface-light: var(--slate-4);
-  --surface-hover: var(--slate-4);      /* #272a2d */
-  --surface-active: var(--slate-5);     /* #2e3135 */
-  --canvas-bg: var(--slate-2);          /* #18191b Recessed workbench canvas */
+  /* Semantic Workspace & Card Tokens (Dark Theme) */
+  --bg: #131517;
+  --surface: #1b1e22;
+  --surface-raised: #22262b;
+  --surface-light: #22262b;
+  --surface-hover: #25292f;
+  --surface-active: #2e333a;
+  --canvas-bg: #16181b;
 
-  --border: var(--slate-7);             /* #43484e Clear component border (1.5px) */
-  --border-strong: var(--slate-8);      /* #5a6169 Interactive border (3.01:1 on bg) */
-  --border-subtle: var(--slate-6);      /* #363a3f Divider */
-  --border-muted: var(--slate-5);       /* #2e3135 */
-  --border-hover: var(--slate-9);       /* #696e77 */
+  --border: #333840;
+  --border-strong: #646c76;             /* 3.44:1 contrast on #131517 */
+  --border-subtle: #2a2e35;
+  --border-muted: #24282e;
+  --border-hover: #7d8692;
 
-  --text: var(--slate-12);              /* #edeef0 High-contrast primary text (16.25:1 contrast) */
-  --text-muted: var(--slate-11);        /* #b0b4ba Secondary text (9.3:1 contrast) */
+  --text: #eceae4;                      /* Warm chalk (13.9:1 on surface, 15.2:1 on bg) */
+  --text-muted: #aeb3b9;                /* Chalk gray (7.9:1 on surface, 8.7:1 on bg) */
 
   /* Primary Interactive / Accent */
-  --accent: var(--indigo-11);           /* #9eb1ff High-contrast interactive text & icons (8.5:1 contrast) */
-  --accent-solid: var(--indigo-9);      /* #3e63dd Solid button fill */
-  --accent-hover: var(--indigo-10);     /* #5472e4 */
-  --accent-contrast: #ffffff;           /* White text on solid accent (5.2:1 contrast) */
-  --accent-subtle: var(--indigo-3);     /* #182449 Tint background */
-  --accent-text: var(--indigo-11);
-  --accent-light: var(--indigo-10);
+  --accent: #7fc1e8;                    /* 8.52:1 on surface */
+  --accent-solid: #1b577d;              /* 7.76:1 with white text */
+  --accent-hover: #236894;
+  --accent-contrast: #ffffff;
+  --accent-subtle: #162936;
+  --accent-text: #7fc1e8;
+  --accent-light: #5ba8d6;
 
   /* Status: Success / Optimal / Passed */
-  --success: var(--grass-11);           /* #71d083 High-contrast text & indicator (9.0:1 contrast) */
-  --success-solid: var(--grass-9);      /* #46a758 */
-  --success-bg: var(--grass-3);         /* #1b2a1e Tint background */
-  --success-border: var(--grass-7);     /* #366740 */
-  --success-contrast: #000000;
+  --success: #6fd18b;
+  --success-solid: #3b9d5d;
+  --success-bg: #16291e;
+  --success-border: #2e6240;
+  --success-contrast: #08140c;
 
   /* Status: Danger / Conflict / Invalid / Rejected */
-  --error: var(--tomato-11);            /* #ff977d High-contrast text & indicator (8.6:1 contrast) */
-  --error-solid: var(--tomato-9);       /* #e54d2e */
-  --error-bg: var(--tomato-3);          /* #391714 Tint background */
-  --error-border: var(--tomato-7);      /* #853a2d */
-  --error-contrast: #000000;
+  --error: #ff9680;
+  --error-solid: #e04f35;
+  --error-bg: #311714;
+  --error-border: #7a3228;
+  --error-contrast: #140402;
 
   /* Status: Warning / Active / Evaluating */
-  --warning: var(--amber-11);           /* #ffca16 High-contrast text (11.4:1 contrast) */
-  --warning-solid: var(--amber-9);      /* #ffc53d */
-  --warning-bg: var(--amber-3);         /* #302008 Tint background */
-  --warning-border: var(--amber-7);     /* #714f19 */
-  --warning-contrast: #000000;          /* Black text on bright amber */
+  --warning: #ffca3a;
+  --warning-solid: #f5b82e;
+  --warning-bg: #2b200a;
+  --warning-border: #6e5018;
+  --warning-contrast: #1a1100;
 
-  --code-bg: var(--slate-1);            /* #111113 */
-  --code-border: var(--slate-7);        /* #43484e */
-  --shadow-card: 0 4px 16px -2px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+  --code-bg: #14171a;
+  --code-border: #333840;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+  /* Syntax Highlighting Tokens (Dark Chalkboard Calibrated) */
+  --syntax-kw: #d396c8;
+  --syntax-fn: #e3cc8f;
+  --syntax-builtin: #6ec4bd;
+  --syntax-const: #7fc1e8;
+  --syntax-self: #a9cce3;
+  --syntax-str: #db9c81;
+  --syntax-num: #9fd096;
+  --syntax-comment: #859289;
+  --syntax-op: #cfd3d7;
+  --syntax-bracket: #c7b879;
+  --syntax-punct: #9aa2ac;
+  --syntax-var: #dce4ec;
 
   --color-bg: var(--bg);
   --color-canvas-bg: var(--canvas-bg);
@@ -384,14 +412,14 @@
   --info-bg: var(--accent-subtle);
   --primary: var(--accent);
   --primary-bg: var(--accent-subtle);
-  --color-primary-rgb: 158, 177, 255;
+  --color-primary-rgb: 127, 193, 232;
   --color-danger: var(--error);
 
-  /* Graph Visualization Tokens Dark (Crisp high-contrast, >= 16:1 against canvas) */
-  --graph-edge: var(--slate-12);         /* #edeef0 Crisp high-contrast edge */
-  --graph-edge-subtle: var(--slate-11);  /* #b0b4ba Secondary edge */
-  --graph-node-bg: var(--slate-2);
-  --graph-node-border: var(--slate-12);
+  /* Graph Visualization Tokens Dark */
+  --graph-edge: #eceae4;
+  --graph-edge-subtle: #aeb3b9;
+  --graph-node-bg: #16181b;
+  --graph-node-border: #eceae4;
 
   /* Semantic Algorithm State Tokens Dark */
   --state-normal: var(--text-muted);
@@ -401,156 +429,164 @@
   --state-candidate-bg: var(--warning-bg);
   --state-selected: var(--success);
   --state-selected-bg: var(--success-bg);
-  --state-rejected: var(--slate-10);
-  --state-rejected-bg: var(--slate-4);
+  --state-rejected: #878e98;
+  --state-rejected-bg: #22262b;
   --state-conflict: var(--error);
   --state-conflict-bg: var(--error-bg);
   --state-solution: var(--success);
   --state-solution-bg: var(--success-bg);
-  --state-visited: var(--slate-11);
+  --state-visited: #aeb3b9;
   --state-pruned: var(--error);
   --state-pruned-bg: var(--error-bg);
 
-  /* Visualizer Board & Chessboard Tokens Dark (WCAG 3.01:1 contrast between squares) */
-  --board-bg: var(--slate-1);            /* #111113 */
-  --board-cell-light: var(--slate-8);    /* #5a6169 Light square */
-  --board-cell-dark: var(--slate-1);     /* #111113 Dark square -> 3.01:1 contrast against light square! */
-  --board-border: var(--slate-7);        /* #43484e Internal grid lines */
-  --board-border-strong: var(--slate-11);/* #b0b4ba Outer framing bezel */
-  --board-text: var(--slate-12);         /* #edeef0 Piece on both cells (5.4:1 on light, 16.2:1 on dark) */
-  --board-text-light: var(--slate-12);
-  --board-text-muted: var(--slate-10);
-  --board-hover: var(--indigo-4);
-  --board-active: var(--indigo-9);
-  --board-accent: var(--indigo-9);
-  --board-candidate: var(--amber-4);
-  --board-conflict: var(--tomato-4);
-  --board-solution: var(--grass-4);
+  /* Visualizer Board & Chessboard Tokens Dark (>= 3.15:1 contrast between squares) */
+  --board-bg: #121417;
+  --board-cell-light: #5e656f;
+  --board-cell-dark: #121417;
+  --board-border: #414852;
+  --board-border-strong: #aeb3b9;
+  --board-text: #eceae4;
+  --board-text-light: #eceae4;
+  --board-text-muted: #878e98;
+  --board-hover: #1b3446;
+  --board-active: #1b577d;
+  --board-accent: #1b577d;
+  --board-candidate: #3c2b0a;
+  --board-conflict: #471c17;
+  --board-solution: #1b3827;
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.6);
-  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.7);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.55);
 }
 
-/* System dark mode fallback */
+/* System dark mode fallback when theme === 'system' */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    /* Neutral: Radix Slate Dark */
-    --slate-1: #111113;
-    --slate-2: #18191b;
-    --slate-3: #212225;
-    --slate-4: #272a2d;
-    --slate-5: #2e3135;
-    --slate-6: #363a3f;
-    --slate-7: #43484e;
-    --slate-8: #5a6169;
-    --slate-9: #696e77;
-    --slate-10: #777b84;
-    --slate-11: #b0b4ba;
-    --slate-12: #edeef0;
+    --slate-1: #131517;
+    --slate-2: #16181b;
+    --slate-3: #1b1e22;
+    --slate-4: #22262b;
+    --slate-5: #292e34;
+    --slate-6: #333840;
+    --slate-7: #414852;
+    --slate-8: #5e656f;
+    --slate-9: #727984;
+    --slate-10: #878e98;
+    --slate-11: #aeb3b9;
+    --slate-12: #eceae4;
 
-    /* Accent / Primary: Radix Indigo Dark */
-    --indigo-1: #11131f;
-    --indigo-2: #141726;
-    --indigo-3: #182449;
-    --indigo-4: #1d2e62;
-    --indigo-5: #253974;
-    --indigo-6: #304384;
-    --indigo-7: #3a4f97;
-    --indigo-8: #435db1;
-    --indigo-9: #3e63dd;
-    --indigo-10: #5472e4;
-    --indigo-11: #9eb1ff;
-    --indigo-12: #d6e1ff;
+    --indigo-1: #0e161d;
+    --indigo-2: #121f29;
+    --indigo-3: #162936;
+    --indigo-4: #1b3446;
+    --indigo-5: #204259;
+    --indigo-6: #26516e;
+    --indigo-7: #2c6285;
+    --indigo-8: #387aa3;
+    --indigo-9: #1b577d;
+    --indigo-10: #236894;
+    --indigo-11: #7fc1e8;
+    --indigo-12: #d6ecf8;
 
-    /* Success / Optimal / Passed: Radix Grass Dark */
-    --grass-1: #0e1511;
-    --grass-2: #141a15;
-    --grass-3: #1b2a1e;
-    --grass-4: #1d3a24;
-    --grass-5: #25482d;
-    --grass-6: #2d5736;
-    --grass-7: #366740;
-    --grass-8: #3e7949;
-    --grass-9: #46a758;
-    --grass-10: #53b365;
-    --grass-11: #71d083;
-    --grass-12: #c2f0c2;
+    --grass-1: #0d1610;
+    --grass-2: #121f17;
+    --grass-3: #16291e;
+    --grass-4: #1b3827;
+    --grass-5: #234932;
+    --grass-6: #2b5a3d;
+    --grass-7: #2e6240;
+    --grass-8: #3d8255;
+    --grass-9: #3b9d5d;
+    --grass-10: #4ab06e;
+    --grass-11: #6fd18b;
+    --grass-12: #c9f0d4;
 
-    /* Danger / Conflict / Invalid / Rejected: Radix Tomato Dark */
-    --tomato-1: #181111;
-    --tomato-2: #1f1513;
-    --tomato-3: #391714;
-    --tomato-4: #4e1511;
-    --tomato-5: #5e1c16;
-    --tomato-6: #6e2920;
-    --tomato-7: #853a2d;
-    --tomato-8: #ac4d39;
-    --tomato-9: #e54d2e;
-    --tomato-10: #ec6142;
-    --tomato-11: #ff977d;
-    --tomato-12: #fbd3cb;
+    --tomato-1: #191111;
+    --tomato-2: #211514;
+    --tomato-3: #311714;
+    --tomato-4: #471c17;
+    --tomato-5: #59231d;
+    --tomato-6: #6b2b23;
+    --tomato-7: #7a3228;
+    --tomato-8: #a3473a;
+    --tomato-9: #e04f35;
+    --tomato-10: #ea654d;
+    --tomato-11: #ff9680;
+    --tomato-12: #fbd5cd;
 
-    /* Warning / Active / Evaluating: Radix Amber Dark */
-    --amber-1: #16120c;
-    --amber-2: #1d180f;
-    --amber-3: #302008;
-    --amber-4: #3f2700;
-    --amber-5: #4d3000;
-    --amber-6: #5c3d05;
-    --amber-7: #714f19;
-    --amber-8: #8f6424;
-    --amber-9: #ffc53d;
-    --amber-10: #ffd60a;
-    --amber-11: #ffca16;
-    --amber-12: #ffe7b3;
+    --amber-1: #16120b;
+    --amber-2: #1f190e;
+    --amber-3: #2b200a;
+    --amber-4: #3c2b0a;
+    --amber-5: #4c370d;
+    --amber-6: #5d4413;
+    --amber-7: #6e5018;
+    --amber-8: #946c22;
+    --amber-9: #f5b82e;
+    --amber-10: #ffc43d;
+    --amber-11: #ffca3a;
+    --amber-12: #fae6b4;
 
-    --bg: var(--slate-1);
-    --surface: var(--slate-3);
-    --surface-raised: var(--slate-4);
-    --surface-light: var(--slate-4);
-    --surface-hover: var(--slate-4);
-    --surface-active: var(--slate-5);
-    --canvas-bg: var(--slate-2);
+    --bg: #131517;
+    --surface: #1b1e22;
+    --surface-raised: #22262b;
+    --surface-light: #22262b;
+    --surface-hover: #25292f;
+    --surface-active: #2e333a;
+    --canvas-bg: #16181b;
 
-    --border: var(--slate-7);
-    --border-strong: var(--slate-8);
-    --border-subtle: var(--slate-6);
-    --border-muted: var(--slate-5);
-    --border-hover: var(--slate-9);
+    --border: #333840;
+    --border-strong: #646c76;
+    --border-subtle: #2a2e35;
+    --border-muted: #24282e;
+    --border-hover: #7d8692;
 
-    --text: var(--slate-12);
-    --text-muted: var(--slate-11);
+    --text: #eceae4;
+    --text-muted: #aeb3b9;
 
-    --accent: var(--indigo-11);
-    --accent-solid: var(--indigo-9);
-    --accent-hover: var(--indigo-10);
+    --accent: #7fc1e8;
+    --accent-solid: #1b577d;
+    --accent-hover: #236894;
     --accent-contrast: #ffffff;
-    --accent-subtle: var(--indigo-3);
-    --accent-text: var(--indigo-11);
-    --accent-light: var(--indigo-10);
+    --accent-subtle: #162936;
+    --accent-text: #7fc1e8;
+    --accent-light: #5ba8d6;
 
-    --success: var(--grass-11);
-    --success-solid: var(--grass-9);
-    --success-bg: var(--grass-3);
-    --success-border: var(--grass-7);
-    --success-contrast: #000000;
+    --success: #6fd18b;
+    --success-solid: #3b9d5d;
+    --success-bg: #16291e;
+    --success-border: #2e6240;
+    --success-contrast: #08140c;
 
-    --error: var(--tomato-11);
-    --error-solid: var(--tomato-9);
-    --error-bg: var(--tomato-3);
-    --error-border: var(--tomato-7);
-    --error-contrast: #000000;
+    --error: #ff9680;
+    --error-solid: #e04f35;
+    --error-bg: #311714;
+    --error-border: #7a3228;
+    --error-contrast: #140402;
 
-    --warning: var(--amber-11);
-    --warning-solid: var(--amber-9);
-    --warning-bg: var(--amber-3);
-    --warning-border: var(--amber-7);
-    --warning-contrast: #000000;
+    --warning: #ffca3a;
+    --warning-solid: #f5b82e;
+    --warning-bg: #2b200a;
+    --warning-border: #6e5018;
+    --warning-contrast: #1a1100;
 
-    --code-bg: var(--slate-1);
-    --code-border: var(--slate-7);
-    --shadow-card: 0 4px 16px -2px rgba(0, 0, 0, 0.6), 0 2px 6px -2px rgba(0, 0, 0, 0.4);
+    --code-bg: #14171a;
+    --code-border: #333840;
+    --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+    --syntax-kw: #d396c8;
+    --syntax-fn: #e3cc8f;
+    --syntax-builtin: #6ec4bd;
+    --syntax-const: #7fc1e8;
+    --syntax-self: #a9cce3;
+    --syntax-str: #db9c81;
+    --syntax-num: #9fd096;
+    --syntax-comment: #859289;
+    --syntax-op: #cfd3d7;
+    --syntax-bracket: #c7b879;
+    --syntax-punct: #9aa2ac;
+    --syntax-var: #dce4ec;
 
     --color-bg: var(--bg);
     --color-canvas-bg: var(--canvas-bg);
@@ -572,13 +608,13 @@
     --info-bg: var(--accent-subtle);
     --primary: var(--accent);
     --primary-bg: var(--accent-subtle);
-    --color-primary-rgb: 158, 177, 255;
+    --color-primary-rgb: 127, 193, 232;
     --color-danger: var(--error);
 
-    --graph-edge: var(--slate-12);
-    --graph-edge-subtle: var(--slate-11);
-    --graph-node-bg: var(--slate-2);
-    --graph-node-border: var(--slate-12);
+    --graph-edge: #eceae4;
+    --graph-edge-subtle: #aeb3b9;
+    --graph-node-bg: #16181b;
+    --graph-node-border: #eceae4;
 
     --state-normal: var(--text-muted);
     --state-active: var(--accent);
@@ -587,33 +623,33 @@
     --state-candidate-bg: var(--warning-bg);
     --state-selected: var(--success);
     --state-selected-bg: var(--success-bg);
-    --state-rejected: var(--slate-10);
-    --state-rejected-bg: var(--slate-4);
+    --state-rejected: #878e98;
+    --state-rejected-bg: #22262b;
     --state-conflict: var(--error);
     --state-conflict-bg: var(--error-bg);
     --state-solution: var(--success);
     --state-solution-bg: var(--success-bg);
-    --state-visited: var(--slate-11);
+    --state-visited: #aeb3b9;
     --state-pruned: var(--error);
     --state-pruned-bg: var(--error-bg);
 
-    --board-bg: var(--slate-1);
-    --board-cell-light: var(--slate-8);
-    --board-cell-dark: var(--slate-1);
-    --board-border: var(--slate-7);
-    --board-border-strong: var(--slate-11);
-    --board-text: var(--slate-12);
-    --board-text-light: var(--slate-12);
-    --board-text-muted: var(--slate-10);
-    --board-hover: var(--indigo-4);
-    --board-active: var(--indigo-9);
-    --board-accent: var(--indigo-9);
-    --board-candidate: var(--amber-4);
-    --board-conflict: var(--tomato-4);
-    --board-solution: var(--grass-4);
+    --board-bg: #121417;
+    --board-cell-light: #5e656f;
+    --board-cell-dark: #121417;
+    --board-border: #414852;
+    --board-border-strong: #aeb3b9;
+    --board-text: #eceae4;
+    --board-text-light: #eceae4;
+    --board-text-muted: #878e98;
+    --board-hover: #1b3446;
+    --board-active: #1b577d;
+    --board-accent: #1b577d;
+    --board-candidate: #3c2b0a;
+    --board-conflict: #471c17;
+    --board-solution: #1b3827;
 
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
-    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.6);
-    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.7);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 4px 10px -2px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 12px 24px -6px rgba(0, 0, 0, 0.55);
   }
 }

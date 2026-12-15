@@ -27,7 +27,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ exercise, onSelect, 
             className="badge badge-completed"
             title={language === 'es' ? 'Has completado el análisis y la solución' : 'You have mastered the analysis and solution'}
           >
-            {language === 'es' ? '✓ Completado' : '✓ Completed'}
+            {language === 'es' ? 'Completado' : 'Completed'}
           </span>
         );
       case 'passed':
@@ -36,7 +36,7 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ exercise, onSelect, 
             className="badge badge-passed badge-completed"
             title={language === 'es' ? 'Solución algorítmica verificada con éxito' : 'Algorithmic solution successfully verified'}
           >
-            {language === 'es' ? '✓ Resuelto' : '✓ Solved'}
+            {language === 'es' ? 'Resuelto' : 'Solved'}
           </span>
         );
       case 'testing':
@@ -112,25 +112,15 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ exercise, onSelect, 
             <span className="difficulty-label">
               {language === 'es' ? 'Dificultad' : 'Difficulty'}
             </span>
-            <div className="card-stars" aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <svg
-                  key={star}
-                  className={`star-icon ${star <= exercise.difficulty ? 'star-filled' : 'star-empty'}`}
-                  viewBox="0 0 20 20"
-                  width="11"
-                  height="11"
-                >
-                  <path
-                    fill={star <= exercise.difficulty ? 'currentColor' : 'none'}
-                    stroke="currentColor"
-                    strokeWidth={star <= exercise.difficulty ? '1' : '1.5'}
-                    strokeLinejoin="round"
-                    d="M10 1.5l2.47 5.01 5.53.8-4 3.9 0.94 5.51L10 14.12l-4.94 2.6 0.94-5.51-4-3.9 5.53-.8L10 1.5z"
-                  />
-                </svg>
+            <div className="difficulty-meter" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((level) => (
+                <span
+                  key={level}
+                  className={`difficulty-segment ${level <= exercise.difficulty ? 'filled' : ''}`}
+                />
               ))}
             </div>
+            <span className="difficulty-numeric" aria-hidden="true">{exercise.difficulty}/5</span>
           </div>
           <div className="card-status-slot">
             {renderStateBadge()}
