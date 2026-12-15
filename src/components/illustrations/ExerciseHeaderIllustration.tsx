@@ -518,13 +518,13 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
           <rect x="35" y="35" width="75" height="60" rx="6" fill="var(--accent-subtle)" stroke="var(--accent)" strokeWidth="1.5" />
           <circle cx="55" cy="55" r="7" fill="var(--accent, #6366f1)" />
           <circle cx="85" cy="75" r="7" fill="var(--accent, #6366f1)" />
-          <text x="72" y="47" textAnchor="middle" fill="var(--accent, #6366f1)" fontSize="13" fontWeight="bold">S (Indep. Set)</text>
+          <text x="72" y="47" textAnchor="middle" fill="var(--accent, #1b4d6e)" fontSize="9.5" fontWeight="bold">S (Indep. Set)</text>
           {/* Right partition: Vertex Cover V \ S */}
           <rect x="130" y="35" width="75" height="60" rx="6" fill="rgba(16, 185, 129, 0.15)" stroke="var(--success, #10b981)" strokeWidth="1.5" />
           <circle cx="150" cy="55" r="7" fill="var(--success, #10b981)" />
           <circle cx="180" cy="55" r="7" fill="var(--success, #10b981)" />
           <circle cx="165" cy="80" r="7" fill="var(--success, #10b981)" />
-          <text x="167" y="47" textAnchor="middle" fill="var(--success, #10b981)" fontSize="13" fontWeight="bold">V \ S (Vertex Cover)</text>
+          <text x="167" y="47" textAnchor="middle" fill="var(--success, #1f6a43)" fontSize="9.5" fontWeight="bold">V \ S (Cover)</text>
           {/* Duality theorem */}
           <text x="120" y="116" textAnchor="middle" fill="var(--text-muted, #94a3b8)" fontSize="13">{language === 'es' ? 'Dualidad: |S| + |VC| = |V|' : 'Duality: |S| + |VC| = |V|'}</text>
         </svg>

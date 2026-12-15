@@ -135,8 +135,8 @@ export function formatMathFormula(raw: string): string {
   // Replace single-character subscripts only at token boundary (preserves identifiers like x_mid)
   formatted = formatted.replace(/_([0-9a-zA-Z])(?![a-zA-Z0-9])/g, (_, char) => toSubscript(char));
 
-  // Clean remaining LaTeX dollar delimiters
-  formatted = formatted.replace(/\$/g, '');
+  // Clean escaped LaTeX set braces and dollar delimiters
+  formatted = formatted.replace(/\\\{/g, '{').replace(/\\\}/g, '}').replace(/\$/g, '');
 
   return formatted;
 }

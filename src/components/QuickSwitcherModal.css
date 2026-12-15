@@ -137,7 +137,6 @@
 .quick-switcher-item-tech {
   font-size: 0.75rem;
   color: var(--text-muted);
-  text-transform: capitalize;
 }
 
 .quick-switcher-item-meta {

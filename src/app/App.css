@@ -8,7 +8,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 1rem 1.5rem;
+  gap: 1rem;
+  padding: 0.85rem 1.5rem;
   background-color: var(--surface);
   border-bottom: 1px solid var(--border);
   position: sticky;
@@ -19,13 +20,16 @@
 .header-brand {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.85rem;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .brand-button {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
+  flex-shrink: 0;
   background: none;
   border: none;
   padding: 0;
@@ -54,33 +58,44 @@
   letter-spacing: -0.015em;
   color: var(--text);
   line-height: 1.15;
+  white-space: nowrap;
 }
 
 .brand-subtitle {
   font-size: 0.78rem;
   color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .header-breadcrumb {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 0.9375rem;
+  font-size: 0.9rem;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
 }
 
 .breadcrumb-separator {
   color: var(--text-muted);
+  flex-shrink: 0;
 }
 
 .breadcrumb-current {
   font-weight: 600;
   color: var(--accent);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: block;
 }
 
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
+  flex-shrink: 0;
 }
 
 /* Universal High-Definition Segmented Control */
@@ -105,6 +120,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease;
   line-height: 1.2;
   display: inline-flex;
@@ -186,6 +202,7 @@ select option,
   padding: 0.4rem 0.65rem;
   font-size: 0.8125rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -218,6 +235,7 @@ select option,
   padding: 0.4rem 0.7rem;
   font-size: 0.8125rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
@@ -233,6 +251,7 @@ select option,
   padding: 0.4rem 0.65rem;
   font-size: 0.8125rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -271,9 +290,10 @@ select option,
   color: var(--text-muted);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  padding: 0.4rem 0.75rem;
-  font-size: 0.825rem;
+  padding: 0.4rem 0.7rem;
+  font-size: 0.8125rem;
   font-weight: 500;
+  white-space: nowrap;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -325,6 +345,12 @@ select option,
 
 .sound-toggle-btn:focus-visible {
   outline: 2px solid var(--accent);
+}
+
+@media (max-width: 1120px) {
+  .brand-subtitle {
+    display: none;
+  }
 }
 
 @media (max-width: 900px) {
@@ -384,8 +410,10 @@ select option,
 
 @media (max-width: 640px) {
   .app-header {
-    padding: 0.5rem 0.75rem;
-    gap: 0.35rem;
+    flex-wrap: wrap;
+    row-gap: 0.45rem;
+    column-gap: 0.5rem;
+    padding: 0.55rem 0.75rem;
   }
 
   .header-brand {
@@ -393,12 +421,12 @@ select option,
   }
 
   .brand-button {
-    gap: 0.4rem;
+    gap: 0.45rem;
   }
 
   .brand-logo {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
 
   .brand-title {
@@ -410,6 +438,8 @@ select option,
   }
 
   .header-controls {
+    width: 100%;
+    justify-content: space-between;
     gap: 0.25rem;
   }
 
@@ -439,13 +469,13 @@ select option,
   }
 
   .lang-segmented-control .segmented-btn {
-    padding: 0.25rem 0.35rem;
-    font-size: 0.725rem;
+    padding: 0.28rem 0.4rem;
+    font-size: 0.74rem;
   }
 
   .theme-segmented-control .segmented-btn {
-    padding: 0.25rem 0.35rem;
-    font-size: 0.7rem;
+    padding: 0.28rem 0.4rem;
+    font-size: 0.72rem;
   }
 
   .theme-select {
@@ -467,8 +497,8 @@ select option,
 
 @media (max-width: 480px) {
   .app-header {
-    padding: 0.4rem 0.5rem;
-    gap: 0.25rem;
+    padding: 0.45rem 0.6rem;
+    row-gap: 0.4rem;
   }
 
   .header-brand {
@@ -481,21 +511,21 @@ select option,
   }
 
   .brand-title {
-    font-size: 0.95rem;
+    font-size: 0.98rem;
   }
 
   .header-controls {
-    gap: 0.15rem;
+    gap: 0.2rem;
   }
 
   .lang-segmented-control .segmented-btn {
-    padding: 0.2rem 0.3rem;
+    padding: 0.24rem 0.34rem;
     font-size: 0.7rem;
   }
 
   .theme-segmented-control .segmented-btn {
-    padding: 0.2rem 0.25rem;
-    font-size: 0.65rem;
+    padding: 0.24rem 0.32rem;
+    font-size: 0.68rem;
   }
 }
 
