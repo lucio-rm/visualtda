@@ -274,7 +274,7 @@ export const InversionCountingPlayground: React.FC = () => {
               type="text"
               value={customInputStr}
               onChange={(e) => setCustomInputStr(e.target.value)}
-              placeholder="ej: 7, 2, 9, 1, 5"
+              placeholder={language === 'es' ? 'Ej: 7, 2, 9, 1, 5' : 'E.g. 7, 2, 9, 1, 5'}
               style={{
                 padding: '0.35rem 0.65rem',
                 fontSize: '0.85rem',

@@ -1,49 +1,28 @@
-import React, { useState } from 'react';
+import React, { useEffect } from 'react';
 import { useInstructorMode } from '../context/InstructorModeContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import './InstructorAuthModal.css';
 
 export const InstructorAuthModal: React.FC = () => {
-  const { isAuthModalOpen, closeAuthModal, verifyAndActivate } = useInstructorMode();
-  const { t, dict } = useLanguage();
+  const { isAuthModalOpen, closeAuthModal, activateInstructorMode } = useInstructorMode();
+  const { t, dict, language } = useLanguage();
 
-  const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isVerifying, setIsVerifying] = useState(false);
+  useEffect(() => {
+    if (!isAuthModalOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        closeAuthModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isAuthModalOpen, closeAuthModal]);
 
   if (!isAuthModalOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleConfirm = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMessage(null);
-
-    if (password.length !== 8) {
-      setErrorMessage(t(dict.instructorAuthErrorLength));
-      return;
-    }
-
-    setIsVerifying(true);
-    try {
-      const result = await verifyAndActivate(password);
-      if (!result.success) {
-        setErrorMessage(
-          result.error === 'length'
-            ? t(dict.instructorAuthErrorLength)
-            : t(dict.instructorAuthErrorInvalid)
-        );
-      } else {
-        setPassword('');
-      }
-    } finally {
-      setIsVerifying(false);
-    }
-  };
-
-  const handleClose = () => {
-    setPassword('');
-    setErrorMessage(null);
-    closeAuthModal();
+    activateInstructorMode();
   };
 
   return (
@@ -52,7 +31,7 @@ export const InstructorAuthModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="instructor-auth-title"
-      onClick={handleClose}
+      onClick={closeAuthModal}
     >
       <div className="modal-card instructor-auth-card" onClick={(e) => e.stopPropagation()}>
         <div className="instructor-auth-header">
@@ -77,67 +56,37 @@ export const InstructorAuthModal: React.FC = () => {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="instructor-auth-form">
-          <div className="form-group">
-            <div className="label-row">
-              <label htmlFor="instructor-password-input">
-                {t(dict.instructorAuthInputLabel)}
-              </label>
-              <span className={`char-counter ${password.length === 8 ? 'valid' : ''}`}>
-                {password.length} / 8
-              </span>
-            </div>
-
-            <div className="password-input-wrapper">
-              <input
-                id="instructor-password-input"
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => {
-                  setPassword(e.target.value.slice(0, 8));
-                  setErrorMessage(null);
-                }}
-                maxLength={8}
-                autoFocus
-                autoComplete="off"
-                placeholder="••••••••"
-                className="instructor-password-input"
-                aria-invalid={errorMessage !== null}
-                aria-describedby={errorMessage ? 'auth-error-msg' : undefined}
-              />
-              <button
-                type="button"
-                className="toggle-password-visibility"
-                onClick={() => setShowPassword((prev) => !prev)}
-                title={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
-                aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
-              >
-                {showPassword ? 'Ocultar' : 'Ver'}
-              </button>
-            </div>
+        <form onSubmit={handleConfirm} className="instructor-auth-form">
+          <div
+            className="instructor-demo-notice"
+            style={{
+              padding: '0.75rem 0.9rem',
+              backgroundColor: 'var(--canvas-bg)',
+              border: '1px solid var(--border)',
+              borderRadius: 'var(--radius-sm)',
+              fontSize: '0.84rem',
+              lineHeight: 1.5,
+              color: 'var(--text-muted)'
+            }}
+          >
+            {language === 'es'
+              ? 'Este modo habilita la inspección rápida de trazas, pseudocódigo y soluciones de referencia durante demostraciones o correcciones en esta pestaña. Al cerrar la pestaña se desactiva automáticamente y no afecta tu progreso guardado.'
+              : 'This presentation mode unlocks traces, pseudocode, and reference solutions for classroom demos during the current browser tab session. It clears automatically when the tab closes and leaves saved student progress intact.'}
           </div>
-
-          {errorMessage && (
-            <div id="auth-error-msg" className="auth-error-banner" role="alert">
-              {errorMessage}
-            </div>
-          )}
 
           <div className="modal-actions">
             <button
               type="button"
               className="btn-secondary"
-              onClick={handleClose}
-              disabled={isVerifying}
+              onClick={closeAuthModal}
             >
               {t(dict.instructorAuthCancel)}
             </button>
             <button
               type="submit"
               className="btn-primary"
-              disabled={password.length !== 8 || isVerifying}
             >
-              {isVerifying ? 'Verificando...' : t(dict.instructorAuthSubmit)}
+              {t(dict.instructorAuthSubmit)}
             </button>
           </div>
         </form>

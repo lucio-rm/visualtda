@@ -1358,7 +1358,7 @@ export function translateSpanishTheoryToEnglish(text: string): string {
 
   // Document and section headings
   res = res
-    .replace(/# (.+): Análisis Teórico, Correctness y Complejidad/g, '# $1: Theoretical Analysis, Correctness, and Complexity')
+    .replace(/# (.+): Análisis Teórico, (?:Correctness|Corrección) y Complejidad/g, '# $1: Theoretical Analysis, Correctness, and Complexity')
     .replace(/# (.+) [—–] Teoría y Fundamentos/g, '# $1 — Theory and Foundations')
     .replace(/# (.+): Fundamento Teórico y Demostración/g, '# $1: Theoretical Foundations and Proof')
     .replace(/## 1\. Planteo del Problema/g, '## 1. Problem Statement')

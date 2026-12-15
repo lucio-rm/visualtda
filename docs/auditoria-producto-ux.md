@@ -117,19 +117,16 @@ Se auditaron los flujos tanto mediante inspección estática de código como med
 
 ---
 
-### AUDIT-07 | Seguridad Criptográfica Anti-Tamper en Modo Docente y Protección contra Inspección DevTools
-- **Pantalla**: Header / Modal de Acreditación Docente (`InstructorAuthModal`) y Vista Comprender (`UnderstandView`)
+### AUDIT-07 | Integridad de Fases Pedagógicas y Modo Presentación Docente (`sessionStorage`)
+- **Pantalla**: Header / Modal de Modo Docente (`InstructorAuthModal`) y Vista Comprender (`UnderstandView`)
 - **Ejercicio/Módulo**: `src/utils/cryptoAuth.ts`, `src/context/InstructorModeContext.tsx`, `src/components/UnderstandView.tsx`
-- **Severidad**: **P0** (Seguridad e integridad de evaluación)
-- **Evidencia**: Anteriormente, un usuario con conocimientos básicos de desarrollo web podía abrir Chrome DevTools, modificar una variable booleana de estado en React (`isInstructorMode: false` → `true` o `solutionUnlocked: false` → `true`) o insertar una entrada estática en `localStorage`, revelando inmediatamente todas las soluciones canónicas y respuestas de los 37 ejercicios sin haber completado los tests pedagógicos ni poseer credenciales docentes legítimas.
-- **Impacto Pedagógico**: Destruye la barrera de esfuerzo formativo del estudiante y anula el rol del docente como evaluador.
-- **Impacto UX**: Falta de protección contra manipulación accidental o intencional del árbol de componentes.
-- **Solución Propuesta y Ejecutada**:
-  1. Diseñar e implementar `cryptoAuth.ts`: suite criptográfica cliente basada en Web Crypto API con fallback determinístico SHA-256.
-  2. Almacenamiento seguro: la contraseña docente de 8 caracteres (Cátedra 75.29) **NUNCA** se almacena en texto plano en la aplicación; solo se verifica su digest SHA-256 irreversible `be0bfc6c64e56150fbd8497e599dc5c799f949c60b12e0231240bdd83acac738`.
-  3. Firma de sesión efímera in-memory: se genera entropía criptográfica (`SESSION_SECRET_SALT`) por recarga de ventana para firmar sesiones docentes válidas.
-  4. Autoridad Anti-Tamper `isExerciseSolutionAuthorized`: si un usuario altera manualmente los flags booleanos de estado en DevTools sin poseer la firma de sesión de cátedra ni un token de aprobación de tests Pyodide, el componente `UnderstandView` rechaza el renderizado, inserta una tarjeta de bloqueo (`.solution-tamper-card`: *"Firma Criptográfica Inválida: Acceso Bloqueado contra Manipulación"*) y jamás inyecta el código Python canónico en el DOM.
-- **Estado de Verificación**: **VERIFICADO** (Tests unitarios automatizados dedicados en `tests/instructorMode.test.tsx` 7/7 PASS, incluyendo rechazo de flag tampering en DevTools).
+- **Severidad**: **P0** (Higiene de seguridad y transparencia arquitectónica)
+- **Contexto**: En una plataforma estática sin backend y con repositorio público, las barreras de acceso a soluciones cumplen una función **pedagógica** (evitar spoilers prematuros), no criptográfica. En la auditoría de seguridad (`VTD-SEC-01`) se eliminaron contraseñas hardcodeadas, tokens determinísticos y persistencia de privilegios en `localStorage`.
+- **Solución Ejecutada**:
+  1. **Carga diferida (`src/engine/canonicalSolutions.ts`)**: Las 37 soluciones de referencia se aíslan en un chunk dinámico cargado bajo demanda cuando la fase está autorizada.
+  2. **Modo Docente (Presentación)**: Se activa mediante confirmación explícita sin contraseñas falsas en el cliente, persistiendo únicamente en `sessionStorage` para cerrarse automáticamente al finalizar la sesión de pestaña en computadoras compartidas.
+  3. **Compuerta de Vista (`isExerciseSolutionAuthorized`)**: Las pestañas `Python (Docente)` y `Pseudocódigo (Docente)` permanecen ocultas salvo autorización explícita del Modo Docente o progresión pedagógica válida en la sesión.
+- **Estado de Verificación**: **VERIFICADO** (`tests/instructorMode.test.tsx`, `tests/solutionCrypto.test.ts` y `tests/visualizersAndGating.test.tsx`).
 
 ---
 

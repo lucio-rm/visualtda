@@ -178,7 +178,11 @@ export function formatMathText(text: string): string {
       return allSub ? toSubscript(p) : `_${p}`;
     }],
     [/_\{([^{}]+)\}/g, (_: string, p: string) => (p.length === 1 && SUBSCRIPT_MAP[p] ? SUBSCRIPT_MAP[p] : `_${p}`)],
-    [/_([0-9a-zA-Z])(?=[^a-zA-Z0-9]|$)/g, (_: string, p: string) => (SUBSCRIPT_MAP[p] ? SUBSCRIPT_MAP[p] : `_${p}`)]
+    [/_([0-9a-zA-Z])(?=[^a-zA-Z0-9]|$)/g, (_: string, p: string) => (SUBSCRIPT_MAP[p] ? SUBSCRIPT_MAP[p] : `_${p}`)],
+
+    // Escaped LaTeX set braces
+    [/\\\{/g, '{'],
+    [/\\\}/g, '}']
   ];
 
   for (const [pattern, replacement] of mathSymbols) {

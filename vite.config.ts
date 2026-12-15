@@ -1,5 +1,4 @@
-/// <reference types="vitest" />
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
@@ -47,6 +46,9 @@ export default defineConfig({
               return 'visualizers-dyc';
             }
             return 'visualizers-advanced';
+          }
+          if (id.includes('src/engine/canonicalSolutions') || (id.includes('/exercises/') && id.endsWith('solution.py?raw'))) {
+            return 'canonical-solutions';
           }
           if (id.includes('src/engine/content/') || id.includes('src/engine/exerciseContextInsights') || id.includes('src/engine/rawExerciseAssets')) {
             return 'exercise-content';

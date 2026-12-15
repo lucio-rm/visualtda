@@ -3,13 +3,15 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import {
   exportPortfolioData,
   exportPortfolioMarkdown,
-  importPortfolioData
+  importPortfolioData,
+  clearAllLocalUserData
 } from '../src/utils/portfolioExportImport';
 import { recordStudentAttempt } from '../src/utils/studentAttempts';
 
-describe('Offline Academic Portfolio Export & Import Engine', () => {
+describe('Offline Academic Portfolio Export, Validation & Shared-PC Cleanup', () => {
   beforeEach(() => {
     localStorage.clear();
+    sessionStorage.clear();
   });
 
   it('exports empty portfolio package safely without throwing', () => {
@@ -22,11 +24,7 @@ describe('Offline Academic Portfolio Export & Import Engine', () => {
   });
 
   it('exports recorded progress and approved solutions accurately', () => {
-    // Simulate user completing n-queens
-    localStorage.setItem(
-      'visual_tda_completed_exercises',
-      JSON.stringify(['n-queens'])
-    );
+    localStorage.setItem('visual_tda_completed_exercises', JSON.stringify(['n-queens']));
     localStorage.setItem(
       'visual_tda_student_progress_records',
       JSON.stringify({
@@ -63,7 +61,7 @@ describe('Offline Academic Portfolio Export & Import Engine', () => {
       app: 'Visual TDA',
       exportedAt: new Date().toISOString(),
       summary: {
-        totalExercises: 38,
+        totalExercises: 37,
         completedCount: 2,
         passedCount: 2,
         attemptsCount: 2,
@@ -94,21 +92,60 @@ describe('Offline Academic Portfolio Export & Import Engine', () => {
     expect(res.success).toBe(true);
     expect(res.importedCount).toBe(2);
 
-    const storedCompleted = JSON.parse(
-      localStorage.getItem('visual_tda_completed_exercises') || '[]'
-    );
+    const storedCompleted = JSON.parse(localStorage.getItem('visual_tda_completed_exercises') || '[]');
     expect(storedCompleted).toContain('n-queens');
     expect(storedCompleted).toContain('knapsack-dp');
 
-    const storedApproved = JSON.parse(
-      localStorage.getItem('visual_tda_approved_solution_n-queens') || '{}'
-    );
+    const storedApproved = JSON.parse(localStorage.getItem('visual_tda_approved_solution_n-queens') || '{}');
     expect(storedApproved.code).toBe('def solve_n_queens(n): pass');
+  });
+
+  it('rejects unknown exercise IDs, prototype pollution keys, invalid states, and oversized payloads', () => {
+    // Unknown exercise ID & invalid state filtered out without writing arbitrary localStorage keys
+    const maliciousJson =
+      '{"schemaVersion":"1.0","app":"Visual TDA","records":{"__proto__":{"polluted":true},"evil-injected-key":{"state":"completed","updatedAt":123},"n-queens":{"state":"hacked-state","updatedAt":123},"merge-sort":{"state":"completed","updatedAt":999}},"completedExerciseIds":["evil-injected-key","merge-sort"],"attempts":{"unknown-ex":[{"code":"x","passed":true}]},"approvedSolutions":{"unknown-ex":{"code":"x","passed":true},"knapsack-dp":{"code":"' +
+      'A'.repeat(60000) +
+      '","passed":true}}}';
+
+    const res = importPortfolioData(maliciousJson);
+    expect(res.success).toBe(true);
+    expect(res.importedCount).toBe(1); // Only merge-sort valid
+    expect(localStorage.getItem('visual_tda_attempts_unknown-ex')).toBeNull();
+    expect(localStorage.getItem('visual_tda_approved_solution_unknown-ex')).toBeNull();
+    // 60 KB code exceeded 50 KB limit and was dropped
+    expect(localStorage.getItem('visual_tda_approved_solution_knapsack-dp')).toBeNull();
+
+    const storedRecords = JSON.parse(localStorage.getItem('visual_tda_student_progress_records') || '{}');
+    expect(storedRecords['evil-injected-key']).toBeUndefined();
+    expect(storedRecords['n-queens']).toBeUndefined();
+    expect(storedRecords['merge-sort']?.state).toBe('completed');
+
+    // Reject payload > 2 MB
+    const huge = ' '.repeat(2 * 1024 * 1024 + 50);
+    expect(importPortfolioData(huge).success).toBe(false);
   });
 
   it('defensively rejects corrupted or alien JSON packages without crashing', () => {
     expect(importPortfolioData('').success).toBe(false);
     expect(importPortfolioData('invalid json {{{').success).toBe(false);
     expect(importPortfolioData(JSON.stringify({ app: 'NotVisualTDA' })).success).toBe(false);
+    expect(importPortfolioData(JSON.stringify({ app: 'Visual TDA', schemaVersion: '9.9' })).success).toBe(false);
+  });
+
+  it('clears all Visual TDA local and session storage keys via clearAllLocalUserData()', () => {
+    localStorage.setItem('visual_tda_lang', 'en');
+    localStorage.setItem('visual_tda_theme', 'light');
+    localStorage.setItem('visual_tda_completed_exercises', '["n-queens"]');
+    localStorage.setItem('unrelated_site_key', 'keep_me');
+    sessionStorage.setItem('visual_tda_code_n-queens', 'def f(): pass');
+
+    clearAllLocalUserData();
+
+    expect(localStorage.getItem('visual_tda_lang')).toBeNull();
+    expect(localStorage.getItem('visual_tda_theme')).toBeNull();
+    expect(localStorage.getItem('visual_tda_completed_exercises')).toBeNull();
+    expect(sessionStorage.getItem('visual_tda_code_n-queens')).toBeNull();
+    // Leaves non-Visual TDA keys untouched
+    expect(localStorage.getItem('unrelated_site_key')).toBe('keep_me');
   });
 });

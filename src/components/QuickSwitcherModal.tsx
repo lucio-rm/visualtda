@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import type { ExerciseMetadata } from '../types';
+import { formatTechniqueLabel, type ExerciseMetadata } from '../types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useStudentProgress } from '../context/StudentProgressContext';
 import './QuickSwitcherModal.css';
@@ -58,16 +58,23 @@ export const QuickSwitcherModal: React.FC<QuickSwitcherModalProps> = ({
     return filterExercises(exercises, query, language);
   }, [exercises, query, language]);
 
-  // Focus input on open
+  // Focus input on open and close globally on Escape
   useEffect(() => {
-    if (isOpen) {
-      setQuery('');
-      setSelectedIndex(0);
-      requestAnimationFrame(() => {
-        inputRef.current?.focus();
-      });
-    }
-  }, [isOpen]);
+    if (!isOpen) return;
+    setQuery('');
+    setSelectedIndex(0);
+    requestAnimationFrame(() => {
+      inputRef.current?.focus();
+    });
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown);
+    return () => window.removeEventListener('keydown', onGlobalKeyDown);
+  }, [isOpen, onClose]);
 
   // Handle keyboard navigation
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -127,6 +134,14 @@ export const QuickSwitcherModal: React.FC<QuickSwitcherModalProps> = ({
             aria-autocomplete="list"
           />
           <kbd className="quick-switcher-kbd">ESC</kbd>
+          <button
+            type="button"
+            className="quick-switcher-close-btn"
+            onClick={onClose}
+            aria-label={isEs ? 'Cerrar búsqueda rápida' : 'Close quick search'}
+          >
+            ×
+          </button>
         </div>
 
         <div className="quick-switcher-results-list" role="listbox">
@@ -150,15 +165,15 @@ export const QuickSwitcherModal: React.FC<QuickSwitcherModalProps> = ({
                 >
                   <div className="quick-switcher-item-main">
                     <span className="quick-switcher-item-title">{title}</span>
-                    <span className="quick-switcher-item-tech">{ex.techniqueId}</span>
+                    <span className="quick-switcher-item-tech">{formatTechniqueLabel(ex.techniqueId, language)}</span>
                   </div>
                   <div className="quick-switcher-item-meta">
                     <span className="quick-switcher-diff-badge">
-                      {'★'.repeat(ex.difficulty)}
+                      {isEs ? `Nivel ${ex.difficulty}/5` : `Lv. ${ex.difficulty}/5`}
                     </span>
                     {completed && (
                       <span className="quick-switcher-done-badge" title={isEs ? 'Completado' : 'Completed'}>
-                        ✓
+                        {isEs ? 'Resuelto' : 'Solved'}
                       </span>
                     )}
                   </div>

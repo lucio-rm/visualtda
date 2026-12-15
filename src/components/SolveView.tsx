@@ -306,6 +306,15 @@ export const SolveView: React.FC<SolveViewProps> = ({
     const start = target.selectionStart;
     const end = target.selectionEnd;
 
+    // Execute tests: Ctrl+Enter or Cmd+Enter
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+      e.preventDefault();
+      if (testStatus !== 'running') {
+        void handleRunTests();
+      }
+      return;
+    }
+
     // Undo: Ctrl+Z or Cmd+Z
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !e.shiftKey) {
       e.preventDefault();
@@ -439,6 +448,17 @@ export const SolveView: React.FC<SolveViewProps> = ({
 
   const [revealedHints, setRevealedHints] = useState<number[]>([]);
   const [showSkipModal, setShowSkipModal] = useState(false);
+
+  useEffect(() => {
+    if (!showSkipModal) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowSkipModal(false);
+      }
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => window.removeEventListener('keydown', onEsc);
+  }, [showSkipModal]);
   const [testStatus, setTestStatus] = useState<'idle' | 'running' | 'passed' | 'failed'>('idle');
   const [testSummary, setTestSummary] = useState<string>('');
   const [testResults, setTestResults] = useState<TestCaseResult[]>([]);
@@ -1080,9 +1100,25 @@ export const SolveView: React.FC<SolveViewProps> = ({
       </div>
 
       {showSkipModal && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="skip-dialog-title">
-          <div className="modal-card">
-            <h4 id="skip-dialog-title">{t(dict.skipModalTitle)}</h4>
+        <div
+          className="modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="skip-dialog-title"
+          onClick={() => setShowSkipModal(false)}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header-row">
+              <h4 id="skip-dialog-title">{t(dict.skipModalTitle)}</h4>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={() => setShowSkipModal(false)}
+                aria-label={language === 'es' ? 'Cerrar diálogo' : 'Close dialog'}
+              >
+                ×
+              </button>
+            </div>
             <p>{t(dict.skipModalBody)}</p>
             <div className="modal-actions">
               <button

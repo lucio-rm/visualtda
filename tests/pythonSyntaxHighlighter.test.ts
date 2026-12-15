@@ -44,4 +44,28 @@ describe('PythonSyntaxHighlighter', () => {
     expect(res).toContain('tok-var');
     expect(res.endsWith('\n')).toBe(true);
   });
+
+  it('escapes raw XSS payloads across identifiers, strings, comments, and operators', () => {
+    const xssPayload = 'x = "<img src=x onerror=alert(1)>"\n# <script>alert(1)</script>\n\'\'\'</pre><svg onload=alert(1)>\'\'\'';
+    const html = highlightPythonCode(xssPayload);
+    expect(html).not.toContain('<script>');
+    expect(html).not.toContain('<img ');
+    expect(html).not.toContain('<svg ');
+    expect(html).not.toContain('</pre>');
+    expect(html).toContain('&lt;script&gt;');
+    expect(html).toContain('&lt;img');
+  });
+
+  it('highlights large 50 KB Python buffers in linear O(n) time without UI freeze', () => {
+    const line = 'def step_fn(items, cap):\n    total = sum(x for x in items)\n    return max(total, cap)\n';
+    const largeCode = line.repeat(600); // ~53 KB
+    expect(largeCode.length).toBeGreaterThan(50000);
+
+    const start = performance.now();
+    const html = highlightPythonCode(largeCode);
+    const elapsedMs = performance.now() - start;
+
+    expect(html).toContain('<span class="tok-fn-decl">step_fn</span>');
+    expect(elapsedMs).toBeLessThan(250);
+  });
 });

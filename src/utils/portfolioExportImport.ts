@@ -1,13 +1,15 @@
 /**
- * Offline Academic Portfolio Export & Import Engine
- * 
+ * Offline Academic Portfolio Export, Validated Import & Shared-PC Cleanup Engine
+ *
  * Enables 100% private, serverless backup and restoration of student solutions,
- * progress records, and attempts across machines.
+ * progress records, and attempts across machines, plus explicit user-triggered cleanup.
  */
 
-import { ExerciseProgressRecord } from '../context/StudentProgressContext';
+import { ExerciseProgressRecord, ExerciseProgressState } from '../context/StudentProgressContext';
 import { StudentAttemptRecord } from './studentAttempts';
 import { registry } from '../engine/registry';
+import { resetInstructorSession, clearSessionUnlocks } from './cryptoAuth';
+import { clearDecryptedCache } from './solutionCrypto';
 
 export interface PortfolioDataPackage {
   schemaVersion: '1.0';
@@ -30,6 +32,59 @@ const STORAGE_KEY_COMPLETED = 'visual_tda_completed_exercises';
 const STORAGE_KEY_RECORDS = 'visual_tda_student_progress_records';
 const STORAGE_PREFIX_ATTEMPTS = 'visual_tda_attempts_';
 const STORAGE_PREFIX_APPROVED = 'visual_tda_approved_solution_';
+const MAX_IMPORT_JSON_CHARS = 2 * 1024 * 1024; // 2 MB cap
+const MAX_ATTEMPT_CODE_CHARS = 50 * 1024; // 50 KB per attempt
+const MAX_ATTEMPTS_PER_EXERCISE = 50;
+
+const ALLOWED_STATES: ReadonlySet<string> = new Set<ExerciseProgressState>([
+  'unseen',
+  'exploring',
+  'attempted',
+  'testing',
+  'passed',
+  'completed'
+]);
+const DANGEROUS_KEYS: ReadonlySet<string> = new Set(['__proto__', 'constructor', 'prototype']);
+
+function sanitizeRecord(exId: string, raw: unknown, validExerciseIds: Set<string>): ExerciseProgressRecord | null {
+  if (!validExerciseIds.has(exId) || DANGEROUS_KEYS.has(exId)) return null;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.state !== 'string' || !ALLOWED_STATES.has(obj.state)) return null;
+  if (typeof obj.updatedAt !== 'number' || !Number.isFinite(obj.updatedAt) || obj.updatedAt < 0) return null;
+
+  const clean: ExerciseProgressRecord = {
+    state: obj.state as ExerciseProgressState,
+    updatedAt: obj.updatedAt
+  };
+  if (typeof obj.passedTestsCount === 'number' && Number.isFinite(obj.passedTestsCount) && obj.passedTestsCount >= 0) {
+    clean.passedTestsCount = obj.passedTestsCount;
+  }
+  if (typeof obj.totalTestsCount === 'number' && Number.isFinite(obj.totalTestsCount) && obj.totalTestsCount >= 0) {
+    clean.totalTestsCount = obj.totalTestsCount;
+  }
+  return clean;
+}
+
+function sanitizeAttempt(exId: string, raw: unknown): StudentAttemptRecord | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const obj = raw as Record<string, unknown>;
+  if (typeof obj.code !== 'string' || obj.code.length > MAX_ATTEMPT_CODE_CHARS) return null;
+  if (typeof obj.passed !== 'boolean') return null;
+
+  return {
+    id: typeof obj.id === 'string' && obj.id.length > 0 && obj.id.length <= 128 ? obj.id : `imp-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    exerciseId: exId,
+    timestamp: typeof obj.timestamp === 'number' && Number.isFinite(obj.timestamp) ? obj.timestamp : Date.now(),
+    code: obj.code,
+    passed: obj.passed,
+    passedTestsCount: typeof obj.passedTestsCount === 'number' && Number.isFinite(obj.passedTestsCount) ? obj.passedTestsCount : 0,
+    totalTestsCount: typeof obj.totalTestsCount === 'number' && Number.isFinite(obj.totalTestsCount) ? obj.totalTestsCount : 0,
+    meaningfulLinesCount: typeof obj.meaningfulLinesCount === 'number' && Number.isFinite(obj.meaningfulLinesCount) ? obj.meaningfulLinesCount : 0,
+    engine: obj.engine === 'pyodide' ? 'pyodide' : 'ts',
+    executionTimeMs: typeof obj.executionTimeMs === 'number' && Number.isFinite(obj.executionTimeMs) ? obj.executionTimeMs : null
+  };
+}
 
 export function exportPortfolioData(): PortfolioDataPackage {
   const records: Record<string, ExerciseProgressRecord> = {};
@@ -164,60 +219,88 @@ export function importPortfolioData(rawJson: string): {
     if (!rawJson || typeof rawJson !== 'string') {
       return { success: false, importedCount: 0, error: 'JSON vacío o inválido' };
     }
+    if (rawJson.length > MAX_IMPORT_JSON_CHARS) {
+      return { success: false, importedCount: 0, error: 'El archivo excede el límite máximo permitido de 2 MB' };
+    }
 
     const data = JSON.parse(rawJson);
-    if (!data || typeof data !== 'object') {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
       return { success: false, importedCount: 0, error: 'Estructura de paquete inválida' };
     }
 
-    if (data.app !== 'Visual TDA') {
-      return { success: false, importedCount: 0, error: 'El archivo no corresponde a un portafolio de Visual TDA' };
+    if (data.app !== 'Visual TDA' || data.schemaVersion !== '1.0') {
+      return { success: false, importedCount: 0, error: 'El archivo no corresponde a un portafolio válido de Visual TDA' };
     }
 
+    const validExerciseIds = new Set(registry.getExercises().map((e) => e.id));
     let count = 0;
 
-    // 1. Restore records
-    if (data.records && typeof data.records === 'object') {
+    // 1. Validate & restore records strictly for known exercise IDs
+    if (data.records !== undefined) {
+      if (!data.records || typeof data.records !== 'object' || Array.isArray(data.records)) {
+        return { success: false, importedCount: 0, error: 'El campo records tiene un formato inválido' };
+      }
       const currentRaw = localStorage.getItem(STORAGE_KEY_RECORDS);
       const current = currentRaw ? JSON.parse(currentRaw) : {};
-      const merged = { ...current, ...data.records };
-      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(merged));
-      count += Object.keys(data.records).length;
+      const merged: Record<string, ExerciseProgressRecord> = Object.create(null);
+      if (current && typeof current === 'object' && !Array.isArray(current)) {
+        for (const [k, v] of Object.entries(current)) {
+          if (!DANGEROUS_KEYS.has(k) && validExerciseIds.has(k)) {
+            merged[k] = v as ExerciseProgressRecord;
+          }
+        }
+      }
+      for (const [exId, recRaw] of Object.entries(data.records as Record<string, unknown>)) {
+        if (!Object.prototype.hasOwnProperty.call(data.records, exId)) continue;
+        const cleanRec = sanitizeRecord(exId, recRaw, validExerciseIds);
+        if (cleanRec) {
+          merged[exId] = cleanRec;
+          count++;
+        }
+      }
+      localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify({ ...merged }));
     }
 
-    // 2. Restore completed list
+    // 2. Validate & restore completed list strictly for known exercise IDs
     if (Array.isArray(data.completedExerciseIds)) {
       const currentRaw = localStorage.getItem(STORAGE_KEY_COMPLETED);
       const current: string[] = currentRaw ? JSON.parse(currentRaw) : [];
-      const set = new Set([...current, ...data.completedExerciseIds]);
+      const set = new Set(current.filter((id) => typeof id === 'string' && validExerciseIds.has(id)));
+      for (const id of data.completedExerciseIds) {
+        if (typeof id === 'string' && validExerciseIds.has(id)) {
+          set.add(id);
+        }
+      }
       localStorage.setItem(STORAGE_KEY_COMPLETED, JSON.stringify(Array.from(set)));
     }
 
-    // 3. Restore attempts
-    if (data.attempts && typeof data.attempts === 'object') {
-      for (const [exId, attList] of Object.entries(data.attempts)) {
-        if (Array.isArray(attList)) {
-          const currentRaw = localStorage.getItem(`${STORAGE_PREFIX_ATTEMPTS}${exId}`);
-          const current: StudentAttemptRecord[] = currentRaw ? JSON.parse(currentRaw) : [];
-          // Deduplicate by timestamp/id
-          const ids = new Set(current.map((a) => a.id));
-          const toAdd = attList.filter((a: StudentAttemptRecord) => a && !ids.has(a.id));
-          const merged = [...toAdd, ...current].slice(0, 50);
-          localStorage.setItem(`${STORAGE_PREFIX_ATTEMPTS}${exId}`, JSON.stringify(merged));
+    // 3. Validate & restore attempts strictly per known exercise ID
+    if (data.attempts && typeof data.attempts === 'object' && !Array.isArray(data.attempts)) {
+      for (const [exId, attList] of Object.entries(data.attempts as Record<string, unknown>)) {
+        if (DANGEROUS_KEYS.has(exId) || !validExerciseIds.has(exId) || !Array.isArray(attList)) continue;
+        const currentRaw = localStorage.getItem(`${STORAGE_PREFIX_ATTEMPTS}${exId}`);
+        const current: StudentAttemptRecord[] = currentRaw ? JSON.parse(currentRaw) : [];
+        const ids = new Set(current.map((a) => a.id));
+        const sanitizedNew = attList
+          .slice(0, MAX_ATTEMPTS_PER_EXERCISE)
+          .map((item) => sanitizeAttempt(exId, item))
+          .filter((item): item is StudentAttemptRecord => item !== null && !ids.has(item.id));
+        const merged = [...sanitizedNew, ...current].slice(0, MAX_ATTEMPTS_PER_EXERCISE);
+        localStorage.setItem(`${STORAGE_PREFIX_ATTEMPTS}${exId}`, JSON.stringify(merged));
+      }
+    }
+
+    // 4. Validate & restore approved solutions strictly per known exercise ID
+    if (data.approvedSolutions && typeof data.approvedSolutions === 'object' && !Array.isArray(data.approvedSolutions)) {
+      for (const [exId, sol] of Object.entries(data.approvedSolutions as Record<string, unknown>)) {
+        if (DANGEROUS_KEYS.has(exId) || !validExerciseIds.has(exId)) continue;
+        const cleanSol = sanitizeAttempt(exId, sol);
+        if (cleanSol) {
+          localStorage.setItem(`${STORAGE_PREFIX_APPROVED}${exId}`, JSON.stringify(cleanSol));
         }
       }
     }
 
-    // 4. Restore approved solutions
-    if (data.approvedSolutions && typeof data.approvedSolutions === 'object') {
-      for (const [exId, sol] of Object.entries(data.approvedSolutions)) {
-        if (sol && typeof sol === 'object' && typeof (sol as StudentAttemptRecord).code === 'string') {
-          localStorage.setItem(`${STORAGE_PREFIX_APPROVED}${exId}`, JSON.stringify(sol));
-        }
-      }
-    }
-
-    // Dispatch custom event to notify React contexts
     window.dispatchEvent(new Event('storage'));
 
     return {
@@ -230,6 +313,54 @@ export function importPortfolioData(rawJson: string): {
       importedCount: 0,
       error: err instanceof Error ? err.message : 'Error desconocido al procesar el archivo'
     };
+  }
+}
+
+/**
+ * Deletes all Visual TDA localStorage, sessionStorage, and in-memory session state.
+ * Intended for shared lab / classroom computers on explicit user confirmation.
+ */
+export function clearAllLocalUserData(): void {
+  resetInstructorSession();
+  clearSessionUnlocks();
+  clearDecryptedCache();
+
+  try {
+    if (typeof localStorage !== 'undefined') {
+      const keysToRemove: string[] = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && (key.startsWith('visual_tda_') || key.startsWith('v_tda_'))) {
+          keysToRemove.push(key);
+        }
+      }
+      for (const k of keysToRemove) {
+        localStorage.removeItem(k);
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  try {
+    if (typeof sessionStorage !== 'undefined') {
+      const sKeysToRemove: string[] = [];
+      for (let i = 0; i < sessionStorage.length; i++) {
+        const key = sessionStorage.key(i);
+        if (key && (key.startsWith('visual_tda_') || key.startsWith('v_tda_') || key.startsWith('vtda_'))) {
+          sKeysToRemove.push(key);
+        }
+      }
+      for (const k of sKeysToRemove) {
+        sessionStorage.removeItem(k);
+      }
+    }
+  } catch {
+    // ignore storage errors
+  }
+
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('visual-tda:data-cleared'));
   }
 }
 

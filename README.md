@@ -47,16 +47,16 @@ Visual TDA sigue un conjunto estricto de invariantes arquitectónicos:
 - **Desacoplamiento Estricto**:
   $$\text{Algoritmo (Python / TS)} \longrightarrow \text{Eventos de Traza (JSON)} \longrightarrow \text{Visualizador (SVG)} \longrightarrow \text{Interfaz de Usuario (React)}$$
   Los algoritmos desconocen el DOM y React; generan trazas determinísticas puras que el visualizador renderiza de forma reproducible e idéntica ante la misma semilla o entrada.
-- **Zero Backend & Privacidad Absoluta**:
-  La aplicación no requiere servidores, bases de datos ni servicios en la nube para funcionar. Todo el código del alumno, los intentos y el progreso se almacenan exclusivamente en el navegador local (`localStorage` / `sessionStorage`).
+- **Zero Backend & Privacidad Local**:
+  La aplicación no requiere servidores propios ni bases de datos. El código en Python se ejecuta localmente en el navegador y el progreso se guarda en almacenamiento local (`localStorage` / `sessionStorage`, con botón explícito de limpieza para computadoras compartidas). El formulario de feedback transmite únicamente el reporte ingresado a través de FormSubmit.
 - **Escalabilidad Concurrente Ilimitada**:
   Al ser un artefacto estático distribuido mediante CDN, el costo computacional de ejecutar algoritmos o pruebas recae 100% en el procesador del cliente. La plataforma soporta con idéntica latencia a 1, 100, 1.000 o 100.000 estudiantes simultáneos.
-- **Ejecución Segura con Pyodide en Web Workers**:
-  El código Python ingresado por el usuario se compila y ejecuta dentro de un Web Worker independiente sin acceso a `window`, `document` ni tokens de almacenamiento, protegido por un temporizador de interrupción (*watchdog*) de 5 segundos contra ciclos infinitos.
-- **Sistema de Color Calibrado y Sobrio**:
-  Diseño académico de alto contraste que cumple con las pautas de accesibilidad WCAG 2.1 AA en temas Claro y Oscuro, prescindiendo de frameworks CSS pesados y ornamentos distractores.
-- **Protección Criptográfica de Soluciones Canónicas**:
-  Las 37 soluciones oficiales en Python se almacenan cifradas en reposo mediante AES-256-GCM y derivación de clave PBKDF2 (SHA-256 con 100.000 iteraciones). Los estudiantes acceden a la solución tras verificar su intento o de forma voluntaria, mientras que los docentes pueden desbloquear el catálogo completo mediante credencial de cátedra.
+- **Ejecución Aislada con Pyodide en Web Workers**:
+  El código Python ingresado por el usuario se evalúa dentro de un Web Worker independiente sin acceso a `window` ni `document`, protegido por un *watchdog* de 5 segundos, límite de salida de 64 KB y política CSP sin `'unsafe-eval'`.
+- **Navegación Persistente (Hash Routing)**:
+  La URL sincroniza categoría, ejercicio y fase (`#/` · `#/categoria/<id>` · `#/ejercicio/<id>/<fase>`), preservando el contexto al presionar `F5`, usar Atrás/Adelante o compartir enlaces directos.
+- **Compuerta Pedagógica y Modo Presentación Docente**:
+  Las 37 soluciones oficiales en Python se cargan bajo demanda (`src/engine/canonicalSolutions.ts`) cuando el estudiante aprueba el ejercicio o elige revelar la solución, mientras que el Modo Docente ofrece una vista de presentación de sesión efímera (`sessionStorage`) para demostraciones en clase.
 
 ---
 
@@ -78,12 +78,12 @@ visualtda/
 │   ├── runtime/        # Web Worker de Pyodide y runners de validación
 │   ├── styles/         # Variables CSS, tokens semánticos de diseño y estilos base
 │   └── utils/          # Criptografía Web Crypto, formateo de código y utilidades
-├── tests/              # 69 suites de pruebas unitarias/integración (503 tests en Vitest) y suite E2E (Playwright)
-├── scripts/            # Suite de aseguramiento en navegador real Chromium, cifrado y pruebas de carga
+├── tests/              # 70 suites de pruebas unitarias/integración (518+ tests en Vitest) y suite E2E (Playwright)
+├── scripts/            # Suite de aseguramiento en navegador real Chromium (CDP headless) y pruebas de carga
 ├── docs/               # Documentación técnica, registros de decisiones de arquitectura (ADR) y guías
 ├── public/             # Favicons y activos estáticos
-├── index.html          # Entrada HTML con política de seguridad de contenido (CSP) estricta
-├── vite.config.ts      # Configuración de empaquetado Vite
+├── index.html          # Entrada HTML con política de seguridad de contenido (CSP) endurecida y meta referrer
+├── vite.config.ts      # Configuración de empaquetado Vite y fallback SPA 404.html
 └── package.json        # Dependencias y scripts del proyecto
 ```
 

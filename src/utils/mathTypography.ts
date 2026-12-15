@@ -28,7 +28,12 @@ const SUPERSCRIPT_MAP: Record<string, string> = {
   'k': 'ᵏ',
   'm': 'ᵐ',
   'x': 'ˣ',
-  'y': 'ʸ'
+  'y': 'ʸ',
+  'N': 'ᴺ',
+  'T': 'ᵀ',
+  'K': 'ᴷ',
+  'M': 'ᴹ',
+  'P': 'ᴾ'
 };
 
 const SUBSCRIPT_MAP: Record<string, string> = {
@@ -127,11 +132,11 @@ export function formatMathFormula(raw: string): string {
   // Replace braced subscripts: x_{...} -> x_...
   formatted = formatted.replace(/_\{([a-zA-Z0-9+\-=()]+)\}/g, (_, sub) => toSubscript(sub));
 
-  // Replace single-character subscripts: c_1, x_i, d_j, v_k
-  formatted = formatted.replace(/_([0-9a-zA-Z])/g, (_, char) => toSubscript(char));
+  // Replace single-character subscripts only at token boundary (preserves identifiers like x_mid)
+  formatted = formatted.replace(/_([0-9a-zA-Z])(?![a-zA-Z0-9])/g, (_, char) => toSubscript(char));
 
-  // Clean remaining LaTeX dollar delimiters
-  formatted = formatted.replace(/\$/g, '');
+  // Clean escaped LaTeX set braces and dollar delimiters
+  formatted = formatted.replace(/\\\{/g, '{').replace(/\\\}/g, '}').replace(/\$/g, '');
 
   return formatted;
 }

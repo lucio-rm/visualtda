@@ -178,7 +178,7 @@ export const StudentAttemptsViewer: React.FC<StudentAttemptsViewerProps> = ({
                     </span>
                   </div>
                   <div style={{ fontSize: '0.8125rem', color: 'var(--text-muted, #64748b)' }}>
-                    {new Date(att.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · {att.meaningfulLinesCount} {language === 'es' ? 'línas' : 'lines'}
+                    {new Date(att.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })} · {att.meaningfulLinesCount} {language === 'es' ? 'líneas' : 'lines'}
                   </div>
                 </button>
               );

@@ -34,7 +34,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     ktChapter: 'KT Ch 5.1'
   },
   {
-    id: 'inversion-counting',
+    id: 'inversion-counting-dyc',
     label: { es: 'Contar Inversiones', en: 'Inversion Counting' },
     category: 'divide-and-conquer',
     technique: 'Divide & Conquer',
@@ -43,7 +43,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     ktChapter: 'KT Ch 5.3'
   },
   {
-    id: 'closest-pair',
+    id: 'closest-pair-dyc',
     label: { es: 'Par Más Cercano', en: 'Closest Pair' },
     category: 'divide-and-conquer',
     technique: 'Divide & Conquer',
@@ -63,7 +63,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     ktChapter: 'KT Ch 4.1'
   },
   {
-    id: 'fractional-knapsack',
+    id: 'knapsack-greedy',
     label: { es: 'Mochila Fraccionaria', en: 'Fractional Knapsack' },
     category: 'greedy',
     technique: 'Greedy',
@@ -72,7 +72,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     ktChapter: 'CLRS Ch 16'
   },
   {
-    id: 'road-antennas',
+    id: 'road-antennas-greedy',
     label: { es: 'Antenas en la Ruta', en: 'Road Antennas' },
     category: 'greedy',
     technique: 'Greedy',
@@ -83,7 +83,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
 
   // Dynamic Programming cluster (Center-Right)
   {
-    id: 'weighted-interval',
+    id: 'weighted-interval-scheduling',
     label: { es: 'Intervalos Ponderados', en: 'Weighted Intervals' },
     category: 'dynamic-programming',
     technique: 'Dynamic Programming',
@@ -101,7 +101,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     ktChapter: 'KT Ch 6.4'
   },
   {
-    id: 'lazy-juan',
+    id: 'juan-el-vago',
     label: { es: 'Juan el Vago', en: 'Lazy Juan' },
     category: 'dynamic-programming',
     technique: 'Dynamic Programming',
@@ -121,16 +121,16 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     ktChapter: 'KT Ch 7.1'
   },
   {
-    id: 'bipartite-matching',
-    label: { es: 'Matching Bipartito', en: 'Bipartite Matching' },
-    category: 'network-flow',
-    technique: 'Network Flow',
+    id: 'linear-programming-formulation',
+    label: { es: 'Programación Lineal', en: 'Linear Programming' },
+    category: 'linear-programming',
+    technique: 'Linear Programming',
     x: 820,
     y: 240,
-    ktChapter: 'KT Ch 7.5'
+    ktChapter: 'KT Cap. 7 / PL'
   },
   {
-    id: 'reduction-is-to-vc',
+    id: 'vertex-cover-reduction',
     label: { es: 'Reducción IS → VC', en: 'Reduction IS → VC' },
     category: 'reductions',
     technique: 'NP Reductions',
@@ -149,10 +149,12 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
   }
 ];
 
+export const KNOWLEDGE_NODES_IDS = KNOWLEDGE_NODES.map((n) => n.id);
+
 const KNOWLEDGE_EDGES: KnowledgeEdge[] = [
   {
     from: 'merge-sort',
-    to: 'inversion-counting',
+    to: 'inversion-counting-dyc',
     type: 'divide-reuse',
     label: { es: 'Reutilización de Merge', en: 'Merge Reutilization' },
     insight: {
@@ -162,7 +164,7 @@ const KNOWLEDGE_EDGES: KnowledgeEdge[] = [
   },
   {
     from: 'merge-sort',
-    to: 'closest-pair',
+    to: 'closest-pair-dyc',
     type: 'divide-reuse',
     label: { es: 'División Geométrica', en: 'Geometric Split' },
     insight: {
@@ -172,26 +174,26 @@ const KNOWLEDGE_EDGES: KnowledgeEdge[] = [
   },
   {
     from: 'interval-scheduling',
-    to: 'weighted-interval',
+    to: 'weighted-interval-scheduling',
     type: 'generalization',
     label: { es: 'Greedy Falla → Requiere DP', en: 'Greedy Fails → Requires DP' },
     insight: {
-      es: 'Al agregar pesos w_i, elegir el menor tiempo de fin ya no garantiza el óptimo; se requiere memorizar OPT(j) = max(v_j + OPT(p(j)), OPT(j-1)).',
-      en: 'With arbitrary weights w_i, earliest finish fails; requires memoizing OPT(j) = max(v_j + OPT(p(j)), OPT(j-1)).'
+      es: 'Al agregar pesos wᵢ, elegir el menor tiempo de fin ya no garantiza el óptimo; se requiere memorizar OPT(j) = max(vⱼ + OPT(p(j)), OPT(j-1)).',
+      en: 'With arbitrary weights wᵢ, earliest finish fails; requires memoizing OPT(j) = max(vⱼ + OPT(p(j)), OPT(j-1)).'
     }
   },
   {
-    from: 'fractional-knapsack',
+    from: 'knapsack-greedy',
     to: 'knapsack-dp',
     type: 'generalization',
     label: { es: 'Indivisibilidad → Tabla 2D', en: 'Indivisibility → 2D Table' },
     insight: {
-      es: 'En la mochila fraccionaria greedy por densidad v_i / w_i es óptimo; en 0/1 la indivisibilidad exige tabla DP de capacidad W.',
-      en: 'Fractional knapsack solves via density v_i / w_i; 0/1 indivisibility demands a 2D capacity table.'
+      es: 'En la mochila fraccionaria greedy por densidad vᵢ / wᵢ es óptimo; en 0/1 la indivisibilidad exige tabla DP de capacidad W.',
+      en: 'Fractional knapsack solves via density vᵢ / wᵢ; 0/1 indivisibility demands a 2D capacity table.'
     }
   },
   {
-    from: 'lazy-juan',
+    from: 'juan-el-vago',
     to: 'knapsack-dp',
     type: 'generalization',
     label: { es: 'Recurrencia 1D a 2D', en: '1D to 2D Recurrence' },
@@ -201,17 +203,17 @@ const KNOWLEDGE_EDGES: KnowledgeEdge[] = [
     }
   },
   {
-    from: 'bipartite-matching',
-    to: 'max-flow',
+    from: 'max-flow',
+    to: 'linear-programming-formulation',
     type: 'reduction',
-    label: { es: 'Reducción a Red de Flujo', en: 'Reduction to Flow Network' },
+    label: { es: 'Formulación como PL', en: 'LP Formulation' },
     insight: {
-      es: 'Se modela añadiendo fuente s conectada a nodos L y sumidero t desde R con capacidades 1.',
-      en: 'Modeled by adding source s connected to L and sink t from R with unit capacities.'
+      es: 'El flujo máximo se modela como un programa lineal sujeto a cotas de capacidad 0 ≤ f(e) ≤ c(e) y conservación de flujo por vértice.',
+      en: 'Maximum flow is formulated as a linear program subject to capacity bounds 0 ≤ f(e) ≤ c(e) and flow conservation per vertex.'
     }
   },
   {
-    from: 'reduction-is-to-vc',
+    from: 'vertex-cover-reduction',
     to: 'vertex-cover-approx',
     type: 'reduction',
     label: { es: 'Intratabilidad → Cota 2·OPT', en: 'Intractability → 2·OPT Bound' },
@@ -345,7 +347,7 @@ export const CurriculumKnowledgeGraph: React.FC<CurriculumKnowledgeGraphProps> =
               refY="3.5"
               orient="auto"
             >
-              <polygon points="0 0, 9 3.5, 0 7" fill="var(--accent-solid, #3b82f6)" />
+              <polygon points="0 0, 9 3.5, 0 7" fill="var(--accent-solid, var(--accent))" />
             </marker>
           </defs>
 

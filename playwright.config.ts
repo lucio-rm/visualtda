@@ -1,4 +1,12 @@
+import fs from 'node:fs';
 import { defineConfig, devices } from '@playwright/test';
+
+const resolvedExecutablePath =
+  process.env.CHROMIUM_PATH ||
+  (fs.existsSync('/snap/bin/chromium') ? '/snap/bin/chromium' : undefined);
+
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173';
+const webServerPort = Number(process.env.PLAYWRIGHT_PORT || '4173');
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -8,11 +16,11 @@ export default defineConfig({
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'http://127.0.0.1:4173',
+    baseURL,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     launchOptions: {
-      executablePath: process.env.CHROMIUM_PATH || '/snap/bin/chromium',
+      ...(resolvedExecutablePath ? { executablePath: resolvedExecutablePath } : {}),
       args: [
         '--no-sandbox',
         '--disable-setuid-sandbox',
@@ -35,10 +43,14 @@ export default defineConfig({
       use: { ...devices['Pixel 5'], viewport: { width: 390, height: 844 } }
     }
   ],
-  webServer: {
-    command: 'npm run preview -- --port 4173',
-    port: 4173,
-    reuseExistingServer: !process.env.CI,
-    timeout: 30000
-  }
+  ...(process.env.PLAYWRIGHT_SKIP_WEBSERVER === 'true'
+    ? {}
+    : {
+        webServer: {
+          command: `npm run preview -- --port ${webServerPort}`,
+          port: webServerPort,
+          reuseExistingServer: !process.env.CI,
+          timeout: 30000
+        }
+      })
 });

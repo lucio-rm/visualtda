@@ -187,7 +187,7 @@ export const SegmentedLeastSquaresVisualizer: React.FC = () => {
                   cy={scaleY(p.y)}
                   r={inCurrentEval ? 6 : 4.5}
                   fill={inCurrentEval ? 'var(--accent)' : 'var(--text)'}
-                  stroke="#0f172a"
+                  stroke="var(--surface)"
                   strokeWidth={1.5}
                 />
                 <text

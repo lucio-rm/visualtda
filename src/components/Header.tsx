@@ -69,15 +69,16 @@ export const Header: React.FC<HeaderProps> = ({
         >
           <svg
             className="brand-logo"
-            width="38"
-            height="38"
+            width="36"
+            height="36"
             viewBox="0 0 40 40"
             fill="none"
             aria-hidden="true"
             style={{ display: 'inline-block', verticalAlign: 'middle', flexShrink: 0 }}
           >
-            <rect width="40" height="40" rx="9" fill="var(--accent-solid, #3e63dd)" />
-            <text x="20" y="25" fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fontSize="12.5" fontWeight="900" fill="#ffffff" textAnchor="middle" letterSpacing="-0.3px">P?=NP</text>
+            <rect width="40" height="40" rx="4" fill="var(--accent-solid, #1b4d6e)" />
+            <rect x="2.5" y="2.5" width="35" height="35" rx="2.5" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="1" />
+            <text x="20" y="24.5" fontFamily="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" fontSize="11.5" fontWeight="800" fill="#ffffff" textAnchor="middle" letterSpacing="-0.3px">P?=NP</text>
           </svg>
           <div className="brand-text">
             <span className="brand-title">Visual TDA</span>
@@ -127,38 +128,24 @@ export const Header: React.FC<HeaderProps> = ({
           onClick={() => setIsComplexityOpen(true)}
           title={language === 'es' ? 'Laboratorio Asintótico: Comparador de Complejidad f(n)' : 'Asymptotic Laboratory: Complexity Comparator f(n)'}
           aria-label={language === 'es' ? 'Laboratorio Asintótico f(n)' : 'Asymptotic Laboratory f(n)'}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'baseline',
-            gap: '0.35rem',
-            padding: '0.35rem 0.65rem',
-            background: 'var(--surface)',
-            border: '1.5px solid var(--border)',
-            borderRadius: 'var(--radius-md, 8px)',
-            color: 'var(--text)',
-            fontSize: '0.8125rem',
-            fontFamily: 'var(--font-mono)',
-            cursor: 'pointer',
-            transition: 'all 0.15s ease'
-          }}
         >
-          <span style={{ color: 'var(--accent)', fontWeight: 900, lineHeight: 1 }}>f(n)</span>
-          <span style={{ fontSize: '0.8125rem', fontWeight: 600, lineHeight: 1 }}>{language === 'es' ? 'Asintótica' : 'Complexity'}</span>
+          <span className="complexity-toggle-symbol">f(n)</span>
+          <span className="complexity-toggle-label">{language === 'es' ? 'Asintótica' : 'Complexity'}</span>
         </button>
 
         <button
           type="button"
           className="portfolio-toggle-btn"
           onClick={() => {
-            setPortfolioTab('shortcuts');
+            setPortfolioTab('portfolio');
             setIsPortfolioOpen(true);
           }}
-          title={language === 'es' ? 'Atajos de Teclado (?)' : 'Keyboard Shortcuts (?)'}
-          aria-label={language === 'es' ? 'Atajos de Teclado' : 'Keyboard Shortcuts'}
+          title={language === 'es' ? 'Portafolio académico, respaldo local y atajos (?)' : 'Academic portfolio, local backup & shortcuts (?)'}
+          aria-label={language === 'es' ? 'Portafolio y atajos de teclado' : 'Portfolio and keyboard shortcuts'}
         >
           <svg
-            width="15"
-            height="15"
+            width="14"
+            height="14"
             viewBox="0 0 24 24"
             fill="none"
             stroke="currentColor"
@@ -167,10 +154,10 @@ export const Header: React.FC<HeaderProps> = ({
             strokeLinejoin="round"
             aria-hidden="true"
           >
-            <rect x="2" y="4" width="20" height="16" rx="2" />
-            <path d="M6 8h.001M10 8h.001M14 8h.001M18 8h.001M6 12h.001M10 12h.001M14 12h.001M18 12h.001M8 16h8" />
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z" />
+            <path d="M8 7h8M8 11h6" />
           </svg>
-          <span className="portfolio-text">{language === 'es' ? 'Atajos' : 'Shortcuts'}</span>
+          <span className="portfolio-text">{language === 'es' ? 'Portafolio' : 'Portfolio'}</span>
         </button>
 
         <button

@@ -57,48 +57,76 @@ const StudentProgressContext = createContext<StudentProgressContextType | undefi
 const STORAGE_KEY_COMPLETED = 'visual_tda_completed_exercises';
 const STORAGE_KEY_RECORDS = 'visual_tda_student_progress_records';
 
-export const StudentProgressProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const [records, setRecords] = useState<Record<string, ExerciseProgressRecord>>(() => {
-    const loadedRecords: Record<string, ExerciseProgressRecord> = {};
+function loadStoredProgressRecords(): Record<string, ExerciseProgressRecord> {
+  const loadedRecords: Record<string, ExerciseProgressRecord> = {};
 
-    // 1. Try reading detailed records
-    try {
-      const storedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
-      if (storedRecords) {
-        const parsed = JSON.parse(storedRecords);
-        if (typeof parsed === 'object' && parsed !== null) {
-          Object.assign(loadedRecords, parsed);
-        }
+  // 1. Try reading detailed records
+  try {
+    const storedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+    if (storedRecords) {
+      const parsed = JSON.parse(storedRecords);
+      if (typeof parsed === 'object' && parsed !== null) {
+        Object.assign(loadedRecords, parsed);
       }
-    } catch {
-      // Fallback on read error
     }
+  } catch {
+    // Fallback on read error
+  }
 
-    // 2. Migration from legacy completed IDs if missing from records
-    try {
-      const legacyStored = localStorage.getItem(STORAGE_KEY_COMPLETED);
-      if (legacyStored) {
-        const legacyParsed = JSON.parse(legacyStored);
-        if (Array.isArray(legacyParsed)) {
-          for (const id of legacyParsed) {
-            if (typeof id === 'string' && !loadedRecords[id]) {
-              loadedRecords[id] = {
-                state: 'completed',
-                updatedAt: Date.now()
-              };
-            }
+  // 2. Migration from legacy completed IDs if missing from records
+  try {
+    const legacyStored = localStorage.getItem(STORAGE_KEY_COMPLETED);
+    if (legacyStored) {
+      const legacyParsed = JSON.parse(legacyStored);
+      if (Array.isArray(legacyParsed)) {
+        for (const id of legacyParsed) {
+          if (typeof id === 'string' && !loadedRecords[id]) {
+            loadedRecords[id] = {
+              state: 'completed',
+              updatedAt: Date.now()
+            };
           }
         }
       }
-    } catch {
-      // Fallback
     }
+  } catch {
+    // Fallback
+  }
 
-    return loadedRecords;
-  });
+  return loadedRecords;
+}
+
+export const StudentProgressProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
+  const [records, setRecords] = useState<Record<string, ExerciseProgressRecord>>(() =>
+    loadStoredProgressRecords()
+  );
+
+  const skipNextPersistRef = React.useRef(false);
+
+  // Sync clear event from shared-PC cleanup control and storage imports
+  useEffect(() => {
+    const handleClear = () => {
+      skipNextPersistRef.current = true;
+      setRecords({});
+    };
+    const handleStorageSync = () => {
+      skipNextPersistRef.current = true;
+      setRecords(loadStoredProgressRecords());
+    };
+    window.addEventListener('visual-tda:data-cleared', handleClear);
+    window.addEventListener('storage', handleStorageSync);
+    return () => {
+      window.removeEventListener('visual-tda:data-cleared', handleClear);
+      window.removeEventListener('storage', handleStorageSync);
+    };
+  }, []);
 
   // Save records to localStorage
   useEffect(() => {
+    if (skipNextPersistRef.current) {
+      skipNextPersistRef.current = false;
+      return;
+    }
     try {
       localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
       // Keep legacy array synchronized with all passed/completed exercises
@@ -199,6 +227,7 @@ export const StudentProgressProvider: React.FC<{ children: ReactNode }> = ({ chi
   }, [setExerciseState]);
 
   const resetProgress = useCallback(() => {
+    skipNextPersistRef.current = true;
     setRecords({});
     try {
       localStorage.removeItem(STORAGE_KEY_RECORDS);

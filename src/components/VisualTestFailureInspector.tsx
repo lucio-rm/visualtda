@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import type { ExerciseMetadata } from '../types';
 import type { TestCaseResult } from '../engine/exerciseContent';
 import './VisualTestFailureInspector.css';
@@ -49,8 +49,8 @@ export const getPedagogicalDiagnosis = (
     return {
       title: isEs ? 'Frontera de partición o caso de cruce' : 'Partition Boundary or Crossing Case',
       explanation: isEs
-        ? 'Los algoritmos de división y conquista suelen fallar cuando el subproblema cruza la frontera del punto medio ($mid$), o cuando el tamaño del arreglo es impar/pequeño (1 o 2 elementos).'
-        : 'Divide and conquer algorithms commonly fail when the optimal subproblem crosses the split boundary ($mid$), or on small subproblem edge sizes (1 or 2 items).',
+        ? 'Los algoritmos de división y conquista suelen fallar cuando el subproblema cruza la frontera del punto medio (mid), o cuando el tamaño del arreglo es impar o pequeño (1 o 2 elementos).'
+        : 'Divide and conquer algorithms commonly fail when the optimal subproblem crosses the split boundary (mid), or on small subproblem edge sizes (1 or 2 items).',
       tip: isEs
         ? 'Asegurate de que la combinación (combine step) evalúe correctamente los candidatos que abarcan ambas mitades.'
         : 'Ensure your combine step properly reconciles candidates spanning across both left and right halves.'
@@ -90,6 +90,16 @@ export const VisualTestFailureInspector: React.FC<VisualTestFailureInspectorProp
 }) => {
   const diagnosis = getPedagogicalDiagnosis(exercise, testResult, language);
   const isEs = language === 'es';
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [onClose]);
 
   const formatVal = (v: unknown): string => {
     if (v === null || v === undefined) return isEs ? '(vacío / indefinido)' : '(null / undefined)';

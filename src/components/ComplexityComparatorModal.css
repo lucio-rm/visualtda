@@ -1,8 +1,7 @@
 .complexity-modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.7);
-  backdrop-filter: blur(4px);
+  background-color: rgba(15, 23, 42, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -12,8 +11,8 @@
 
 .complexity-modal-card {
   background-color: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-lg, 12px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   width: 100%;
   max-width: 900px;
@@ -44,13 +43,14 @@
   font-size: 0.85rem;
   background-color: var(--accent-solid, var(--accent));
   color: var(--accent-contrast, #ffffff);
-  padding: 0.2rem 0.55rem;
-  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
 }
 
 .complexity-header-title h3 {
   margin: 0;
-  font-size: 1.15rem;
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
   font-weight: 700;
   color: var(--text);
 }
@@ -209,27 +209,27 @@
 }
 
 .time-badge.time-instant {
-  background-color: var(--success-bg, rgba(34, 197, 94, 0.15));
+  background-color: var(--success-bg);
   color: var(--success);
 }
 
 .time-badge.time-fast {
-  background-color: rgba(59, 130, 246, 0.15);
+  background-color: var(--accent-subtle);
   color: var(--accent);
 }
 
 .time-badge.time-moderate {
-  background-color: rgba(245, 158, 11, 0.15);
+  background-color: var(--warning-bg);
   color: var(--warning);
 }
 
 .time-badge.time-slow {
-  background-color: rgba(239, 68, 68, 0.15);
+  background-color: var(--error-bg);
   color: var(--error);
 }
 
 .time-badge.time-intractable {
-  background-color: var(--error-bg, rgba(239, 68, 68, 0.2));
+  background-color: var(--error-bg);
   color: var(--error);
   border: 1px solid var(--error);
 }

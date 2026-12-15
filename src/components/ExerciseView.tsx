@@ -3,7 +3,7 @@ import { ExerciseMetadata, ExercisePhase, formatTechniqueLabel } from '../types'
 import { useLanguage } from '../i18n/LanguageContext';
 import { useInstructorMode } from '../context/InstructorModeContext';
 import { useStudentProgress } from '../context/StudentProgressContext';
-import { recordLegitimateExercisePass, recordHonestSkipPass } from '../utils/cryptoAuth';
+import { recordLegitimateExercisePass, recordHonestSkipPass, hasSessionExerciseUnlock } from '../utils/cryptoAuth';
 import { PhaseSwitcher } from './PhaseSwitcher';
 import { DiscoverView } from './DiscoverView';
 import { SolveView } from './SolveView';
@@ -14,6 +14,7 @@ import { formatTitleSpacing } from '../utils/textFormatting';
 interface ExerciseViewProps {
   exercise: ExerciseMetadata;
   initialPhase?: ExercisePhase;
+  onPhaseChange?: (phase: ExercisePhase) => void;
   onBackToCatalog: () => void;
   onSelectExercise?: (exerciseId: string) => void;
   // Optional slots/data for specific exercises
@@ -29,6 +30,7 @@ interface ExerciseViewProps {
 export const ExerciseView: React.FC<ExerciseViewProps> = ({
   exercise,
   initialPhase,
+  onPhaseChange,
   onBackToCatalog,
   onSelectExercise,
   visualizerSlot,
@@ -44,22 +46,58 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
   const { isCompleted, markCompleted, markExploring, markAttempted, markPassed, getExerciseState } = useStudentProgress();
   const currentState = getExerciseState(exercise.id);
   const exerciseCompleted = isCompleted(exercise.id);
-  const [phase, setPhase] = useState<ExercisePhase>(initialPhase || 'discover');
   const [solutionUnlocked, setSolutionUnlocked] = useState(false);
-  const isEffectiveUnlocked = exerciseCompleted || solutionUnlocked || isInstructorMode;
-  const [showFrictionModal, setShowFrictionModal] = useState(false);
+  const [previewExerciseId, setPreviewExerciseId] = useState<string | null>(null);
+  const hasTracePreview = previewExerciseId === exercise.id;
+  const isEffectiveUnlocked =
+    exerciseCompleted || solutionUnlocked || isInstructorMode || hasSessionExerciseUnlock(exercise.id);
+  const [phase, setPhase] = useState<ExercisePhase>(() => {
+    const requested = initialPhase || 'discover';
+    return requested === 'understand' && !isEffectiveUnlocked && !hasTracePreview ? 'discover' : requested;
+  });
+  const [showFrictionModal, setShowFrictionModal] = useState<boolean>(() => {
+    const requested = initialPhase || 'discover';
+    return requested === 'understand' && !isEffectiveUnlocked && !hasTracePreview;
+  });
+
+  const commitPhase = React.useCallback((nextPhase: ExercisePhase) => {
+    setPhase(nextPhase);
+    onPhaseChange?.(nextPhase);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, [onPhaseChange]);
+
+  const dismissFrictionModal = React.useCallback(() => {
+    setShowFrictionModal(false);
+    if (initialPhase === 'understand' && !isEffectiveUnlocked) {
+      commitPhase('discover');
+    }
+  }, [initialPhase, isEffectiveUnlocked, commitPhase]);
+
+  React.useEffect(() => {
+    if (!showFrictionModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        dismissFrictionModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showFrictionModal, dismissFrictionModal]);
 
   React.useEffect(() => {
     const nextPhase = initialPhase || 'discover';
-    if (nextPhase === 'understand' && !isEffectiveUnlocked) {
+    const sessionUnlocked = hasSessionExerciseUnlock(exercise.id);
+    const unlocked = exerciseCompleted || sessionUnlocked || isInstructorMode;
+    if (nextPhase === 'understand' && !unlocked && previewExerciseId !== exercise.id) {
       setShowFrictionModal(true);
       setPhase('discover');
     } else {
+      setShowFrictionModal(false);
       setPhase(nextPhase);
     }
-    setSolutionUnlocked(false);
+    setSolutionUnlocked(sessionUnlocked);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  }, [exercise.id, initialPhase]);
+  }, [exercise.id, initialPhase, exerciseCompleted, isInstructorMode, previewExerciseId]);
 
   React.useEffect(() => {
     if (currentState === 'unseen') {
@@ -75,8 +113,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
     if (newPhase === 'solve') {
       markAttempted(exercise.id);
     }
-    setPhase(newPhase);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    commitPhase(newPhase);
   };
 
   const handleSolveSuccess = () => {
@@ -89,8 +126,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
   const handleSkipToUnderstand = () => {
     recordHonestSkipPass(exercise.id);
     setSolutionUnlocked(true);
-    setPhase('understand');
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    commitPhase('understand');
   };
 
   return (
@@ -120,28 +156,17 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
           <span
             className="badge badge-difficulty"
             title={language === 'es' ? `Dificultad: nivel ${exercise.difficulty} de 5` : `Difficulty: level ${exercise.difficulty} of 5`}
-            style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}
           >
-            <span>{language === 'es' ? 'Dificultad' : 'Difficulty'}</span>
-            <span className="card-stars" style={{ display: 'inline-flex', gap: '2px', alignItems: 'center' }} aria-hidden="true">
-              {[1, 2, 3, 4, 5].map((star) => (
-                <svg
-                  key={star}
-                  className={`star-icon ${star <= exercise.difficulty ? 'star-filled' : 'star-empty'}`}
-                  viewBox="0 0 20 20"
-                  width="12"
-                  height="12"
-                >
-                  <path
-                    fill={star <= exercise.difficulty ? 'currentColor' : 'none'}
-                    stroke="currentColor"
-                    strokeWidth={star <= exercise.difficulty ? '1' : '1.5'}
-                    strokeLinejoin="round"
-                    d="M10 1.5l2.47 5.01 5.53.8-4 3.9 0.94 5.51L10 14.12l-4.94 2.6 0.94-5.51-4-3.9 5.53-.8L10 1.5z"
-                  />
-                </svg>
+            <span>{language === 'es' ? 'Nivel' : 'Level'}</span>
+            <span className="difficulty-meter" aria-hidden="true">
+              {[1, 2, 3, 4, 5].map((level) => (
+                <span
+                  key={level}
+                  className={`difficulty-segment ${level <= exercise.difficulty ? 'filled' : ''}`}
+                />
               ))}
             </span>
+            <span className="difficulty-numeric" aria-hidden="true">{exercise.difficulty}/5</span>
           </span>
           {exerciseCompleted && (
             <span className="badge badge-completed">
@@ -164,7 +189,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
         {phase === 'discover' && (
           <DiscoverView
             exercise={exercise}
-            onProceedToSolve={() => setPhase('solve')}
+            onProceedToSolve={() => handlePhaseChange('solve')}
           >
             {discoverPlaygroundSlot}
           </DiscoverView>
@@ -174,7 +199,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
           <SolveView
             exercise={exercise}
             onSuccess={handleSolveSuccess}
-            onAdvanceToUnderstand={() => setPhase('understand')}
+            onAdvanceToUnderstand={() => commitPhase('understand')}
             onSkipToUnderstand={handleSkipToUnderstand}
           />
         )}
@@ -188,17 +213,33 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
             timeComplexity={timeComplexity}
             spaceComplexity={spaceComplexity}
             visualizerSlot={visualizerSlot}
-            solutionUnlocked={exerciseCompleted || solutionUnlocked}
-            onGoToSolve={() => setPhase('solve')}
+            solutionUnlocked={exerciseCompleted || solutionUnlocked || hasSessionExerciseUnlock(exercise.id)}
+            onGoToSolve={() => handlePhaseChange('solve')}
             onNavigateToExercise={onSelectExercise}
           />
         )}
       </div>
 
       {showFrictionModal && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="phase-friction-title">
-          <div className="modal-card">
-            <h4 id="phase-friction-title">{t(dict.skipModalTitle)}</h4>
+        <div
+          className="modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="phase-friction-title"
+          onClick={dismissFrictionModal}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header-row">
+              <h4 id="phase-friction-title">{t(dict.skipModalTitle)}</h4>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={dismissFrictionModal}
+                aria-label={language === 'es' ? 'Cerrar diálogo' : 'Close dialog'}
+              >
+                ×
+              </button>
+            </div>
             <p>{t(dict.skipModalBody)}</p>
             <div className="modal-actions">
               <button
@@ -206,7 +247,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
                 className="btn-secondary"
                 onClick={() => {
                   setShowFrictionModal(false);
-                  setPhase('solve');
+                  commitPhase('solve');
                 }}
               >
                 {t({ es: 'Ir a Resolver primero', en: 'Go to Solve first' })}
@@ -215,11 +256,12 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
                 type="button"
                 className="btn-primary"
                 onClick={() => {
+                  setPreviewExerciseId(exercise.id);
                   setShowFrictionModal(false);
-                  setPhase('understand');
+                  commitPhase('understand');
                 }}
               >
-                {t({ es: 'Explorar Traza y Teoría (Solución Python protegida)', en: 'Explore Trace & Theory (Python Solution Protected)' })}
+                {t({ es: 'Explorar Traza y Teoría', en: 'Explore Trace & Theory' })}
               </button>
             </div>
           </div>

@@ -92,12 +92,12 @@
 .huff-metric-badge .value {
   font-size: 1.15rem;
   font-weight: 700;
-  color: var(--accent-light, #60a5fa);
+  color: var(--accent);
   font-family: var(--font-mono);
 }
 
 .huff-metric-badge .value.highlight {
-  color: #34d399;
+  color: var(--success);
 }
 
 .huff-heap-section {
@@ -172,8 +172,8 @@
 }
 
 .huff-node-card.merged-new {
-  border-color: #3b82f6;
-  background: rgba(59, 130, 246, 0.2);
+  border-color: var(--accent);
+  background: var(--accent-subtle);
   animation: popIn 0.3s ease-out;
 }
 
@@ -215,18 +215,19 @@
 }
 
 .huff-code-tag {
-  background: rgba(59, 130, 246, 0.12);
-  border: 1px solid var(--accent, #2563eb);
-  color: var(--accent, #2563eb);
+  background: var(--accent-subtle);
+  border: 1px solid var(--accent);
+  color: var(--accent);
   padding: 0.15rem 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   font-weight: 700;
 }
 
-[data-theme='dark'] .huff-code-tag {
-  background: rgba(59, 130, 246, 0.25);
-  border-color: #3b82f6;
-  color: #93c5fd;
+[data-theme='dark'] .huff-code-tag,
+.dark .huff-code-tag {
+  background: var(--accent-subtle);
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .huff-explanation-card {
@@ -262,7 +263,7 @@
 .huff-tree-title {
   font-size: 0.9rem;
   font-weight: 700;
-  color: var(--accent-light, #60a5fa);
+  color: var(--accent);
 }
 
 .huff-tree-subtitle {

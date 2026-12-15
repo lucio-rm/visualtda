@@ -1,8 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   exportPortfolioData,
   exportPortfolioMarkdown,
+  importPortfolioData,
+  clearAllLocalUserData,
   triggerDownload
 } from '../utils/portfolioExportImport';
 import './PortfolioModal.css';
@@ -20,9 +22,17 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
 }) => {
   const { language } = useLanguage();
   const [activeTab, setActiveTab] = useState<'portfolio' | 'shortcuts'>(initialTab);
+  const [confirmClearStep, setConfirmClearStep] = useState(false);
+  const [clearDoneNotice, setClearDoneNotice] = useState(false);
+  const [importFeedback, setImportFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [, setRefreshTick] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setActiveTab(initialTab);
+    setConfirmClearStep(false);
+    setClearDoneNotice(false);
+    setImportFeedback(null);
   }, [isOpen, initialTab]);
 
   useEffect(() => {
@@ -54,6 +64,53 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
     triggerDownload(mdStr, `visual-tda-soluciones-${dateStr}.md`, 'text/markdown');
   };
 
+  const handleConfirmClearLocalData = () => {
+    clearAllLocalUserData();
+    setConfirmClearStep(false);
+    setImportFeedback(null);
+    setClearDoneNotice(true);
+    setRefreshTick((n) => n + 1);
+  };
+
+  const handleImportJsonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const rawText = await file.text();
+      const result = importPortfolioData(rawText);
+      if (result.success) {
+        setImportFeedback({
+          type: 'success',
+          message:
+            language === 'es'
+              ? `Portafolio importado correctamente (${result.importedCount} registros sincronizados).`
+              : `Portfolio imported successfully (${result.importedCount} records synchronized).`
+        });
+        setClearDoneNotice(false);
+        setRefreshTick((n) => n + 1);
+      } else {
+        setImportFeedback({
+          type: 'error',
+          message:
+            result.error ||
+            (language === 'es' ? 'No se pudo validar el archivo JSON.' : 'Could not validate the JSON file.')
+        });
+      }
+    } catch {
+      setImportFeedback({
+        type: 'error',
+        message:
+          language === 'es'
+            ? 'No se pudo leer el archivo seleccionado.'
+            : 'Could not read the selected file.'
+      });
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   return (
     <div className="portfolio-modal-overlay" onClick={onClose} role="presentation">
       <div
@@ -82,8 +139,8 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
             </svg>
             <h3 id="portfolio-modal-title" className="portfolio-modal-title">
               {language === 'es'
-                ? 'Portafolio Académico y Productividad'
-                : 'Academic Portfolio & Productivity'}
+                ? 'Portafolio y Atajos de Teclado'
+                : 'Portfolio & Keyboard Shortcuts'}
             </h3>
           </div>
           <button
@@ -144,7 +201,7 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                     </tr>
                     <tr>
                       <td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td>
-                      <td>{language === 'es' ? 'Ejecutar pruebas en Python (Pyodide / TS)' : 'Run Python tests (Pyodide / TS)'}</td>
+                      <td>{language === 'es' ? 'Ejecutar pruebas rápidas sobre la solución' : 'Run test suite on current solution'}</td>
                       <td>{language === 'es' ? 'Fase Resolver' : 'Solve Phase'}</td>
                     </tr>
                     <tr>
@@ -213,13 +270,13 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                 </div>
               </div>
 
-              {/* Export Actions */}
+              {/* Export & Import Actions */}
               <div className="portfolio-action-card">
-                <h4>{language === 'es' ? 'Exportar Portafolio Personal' : 'Export Personal Portfolio'}</h4>
+                <h4>{language === 'es' ? 'Exportar e Importar Portafolio' : 'Export & Import Portfolio'}</h4>
                 <p>
                   {language === 'es'
-                    ? 'Descargá un reporte consolidado en Markdown con tus soluciones en Python para respaldar tu código o presentarlo en clase.'
-                    : 'Download a consolidated Markdown report with your Python solutions to archive your work or submit for coursework.'}
+                    ? 'Descargá un reporte en Markdown o una copia JSON de tu progreso, o restaurá una copia JSON validada desde otro equipo.'
+                    : 'Download a Markdown report or JSON backup of your progress, or restore a validated JSON backup from another device.'}
                 </p>
                 <div className="portfolio-btn-row">
                   <button
@@ -236,7 +293,92 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                   >
                     {language === 'es' ? 'Descargar Copia JSON' : 'Download JSON Backup'}
                   </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary portfolio-import-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {language === 'es' ? 'Importar Copia JSON' : 'Import JSON Backup'}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={handleImportJsonFile}
+                    aria-label={language === 'es' ? 'Seleccionar archivo JSON de portafolio' : 'Select portfolio JSON file'}
+                    style={{ display: 'none' }}
+                  />
                 </div>
+                {importFeedback && (
+                  <div className={`portfolio-alert ${importFeedback.type}`} role="status">
+                    {importFeedback.message}
+                  </div>
+                )}
+              </div>
+
+              {/* Shared-Computer Cleanup Control */}
+              <div
+                className="portfolio-action-card"
+                style={{
+                  marginTop: '1rem',
+                  borderColor: 'rgba(239, 68, 68, 0.35)'
+                }}
+              >
+                <h4>
+                  {language === 'es'
+                    ? 'Computadora compartida / Datos locales'
+                    : 'Shared Computer / Local Browser Data'}
+                </h4>
+                <p>
+                  {language === 'es'
+                    ? 'Tu progreso, código guardado, intentos y preferencias permanecen almacenados localmente en este navegador. Si estás usando una computadora de laboratorio o aula compartida, podés borrarlos explícitamente.'
+                    : 'Your progress, saved code, attempts, and preferences remain stored locally in this browser. If you are using a shared lab computer, you can clear them explicitly.'}
+                </p>
+
+                {clearDoneNotice && (
+                  <p role="status" style={{ color: 'var(--success)', fontWeight: 600, marginBottom: '0.6rem' }}>
+                    {language === 'es'
+                      ? 'Se eliminaron todos los datos locales de Visual TDA en este navegador.'
+                      : 'All local Visual TDA data in this browser has been cleared.'}
+                  </p>
+                )}
+
+                {!confirmClearStep ? (
+                  <button
+                    type="button"
+                    className="btn btn-secondary portfolio-clear-data-btn"
+                    onClick={() => {
+                      setConfirmClearStep(true);
+                      setClearDoneNotice(false);
+                    }}
+                  >
+                    {language === 'es'
+                      ? 'Borrar datos locales de este navegador'
+                      : 'Clear local browser data'}
+                  </button>
+                ) : (
+                  <div className="portfolio-btn-row" role="group" aria-label={language === 'es' ? 'Confirmar borrado' : 'Confirm deletion'}>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => setConfirmClearStep(false)}
+                    >
+                      {language === 'es' ? 'Cancelar' : 'Cancel'}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn portfolio-confirm-clear-btn"
+                      onClick={handleConfirmClearLocalData}
+                      style={{
+                        backgroundColor: 'var(--error, #dc2626)',
+                        color: '#ffffff',
+                        border: 'none'
+                      }}
+                    >
+                      {language === 'es' ? 'Confirmar borrado definitivo' : 'Confirm permanent deletion'}
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}

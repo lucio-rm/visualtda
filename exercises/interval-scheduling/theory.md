@@ -1,4 +1,4 @@
-# Selección de Intervalos: Análisis Teórico, Correctness y Complejidad
+# Selección de Intervalos: Análisis Teórico, Corrección y Complejidad
 
 ## 1. Planteo del Problema
 Dado un conjunto de $N$ tareas o intervalos $I = \{i_1, i_2, \dots, i_n\}$, donde cada intervalo $i$ posee un tiempo de inicio $s_i$ y un tiempo de fin $f_i$ con $s_i < f_i$.

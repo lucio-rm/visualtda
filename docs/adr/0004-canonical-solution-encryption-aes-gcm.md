@@ -1,32 +1,24 @@
-# ADR-0004: Dual-Recipient AES-256-GCM Payload Encryption for Solution Gating
+# ADR-0004: Carga Diferida de Soluciones de Referencia y Compuerta Pedagógica Honesta
 
-## Status
-Accepted
+## Estado
+Reemplaza al enfoque anterior de cifrado simétrico en cliente (2026-12-04).
 
-## Context
-In client-side educational platforms, preserving pedagogical progression requires that students do not prematurely view or copy canonical solutions before attempting the problem. Previously, solution gating was enforced via application UI state (`solutionUnlocked: boolean`, `isInstructorMode: boolean`).
+## Contexto
+Anteriormente, el proyecto utilizaba un script de build (`scripts/encryptSolutions.mjs`) para cifrar con AES-256-GCM las soluciones `exercises/*/solution.py`, acompañándolo de una verificación SHA-256 contra una contraseña docente hardcodeada en el frontend.
 
-However, static analysis of the built production bundle revealed that `solution.py?raw` strings were bundled as plaintext JavaScript string constants in `dist/assets/exercise-content-*.js`. Any student opening the browser DevTools Network tab or unzipping `dist/` could instantly extract all canonical solutions, bypassing the instructor password and test runner gates without writing a single line of code.
+La auditoría técnica (`VTD-SEC-01`) demostró que en una aplicación estática pura sin servidor y con código público:
+1. Mantener una contraseña o secreto de derivación de clave dentro del código cliente no brinda confidencialidad real frente a un usuario que inspecciona el bundle o el repositorio.
+2. Persistir claves o tokens determinísticos en `localStorage` generaba exposición indebida en computadoras compartidas.
 
-## Decision
-We implement a **Dual-Recipient Key Encapsulation Mechanism (KEM)** using **AES-256-GCM** and **PBKDF2**:
-1. **Pre-build Encryption (`scripts/encryptSolutions.mjs`)**:
-   - Each `exercises/*/solution.py` file is encrypted during build time into an AES-256-GCM ciphertext using a cryptographically random Content Encryption Key (CEK).
-   - The CEK is wrapped into two independent recipient slots:
-     - **Slot 1 (Instructor)**: CEK encrypted with Key Derived via PBKDF2 (SHA-256, 100,000 iterations) from the faculty credential (`MEL75.29`).
-     - **Slot 2 (Student Pass Token)**: CEK encrypted with Key Derived via PBKDF2 from a test-suite pass authorization.
-   - The resulting encrypted data module `src/engine/encryptedSolutions.ts` contains only base64 ciphertext and initialization vectors.
-   - Zero lines of plaintext Python code (`def resolver`, `while`, `return`) exist in the production bundle.
-2. **In-Memory Decryption (`src/utils/solutionCrypto.ts`)**:
-   - Decryption occurs entirely in memory via the browser's native `window.crypto.subtle` API when authorized.
-   - Decrypted solutions are cached in session memory and cleared upon page unload.
+## Decisión
+Adoptar un modelo honesto de **compuerta estrictamente pedagógica** sin secretos embebidos en el cliente:
+1. **Separación en Chunk Diferido (`src/engine/canonicalSolutions.ts`)**:
+   - Las 37 soluciones canónicas en Python (`exercises/*/solution.py?raw`) se agrupan en un chunk dinámico dedicado (`canonical-solutions-*.js`) mediante `manualChunks` en `vite.config.ts`, evitando su carga en la vista inicial y durante la fase *Descubrir*.
+2. **Modo Docente como Modo Presentación (`sessionStorage`)**:
+   - El Modo Docente se confirma mediante diálogo explícito sin contraseña falsa, almacenándose únicamente en `sessionStorage` para no persistir en equipos compartidos tras cerrar la pestaña.
+   - `cryptoAuth.ts` y `solutionCrypto.ts` coordinan la autorización de sesión (aprobación de pruebas, salto pedagógico voluntario o Modo Docente activo) y mantienen caché únicamente en memoria.
 
-## Consequences
-
-### Positive
-- **Elimination of Static Inspection Attacks**: Grepping the built static output in `dist/` reveals zero canonical solutions.
-- **Academic Integrity**: Students cannot inspect network payloads to copy answers during university laboratory sessions.
-- **Standards-Based Cryptography**: Relies exclusively on standard W3C Web Cryptography APIs with no third-party cryptographic dependencies.
-
-### Negative / Trade-offs
-- Client-side cryptography cannot withstand targeted memory dumping in a debugger with breakpoints set on `crypto.subtle.decrypt`. As documented in `docs/security.md`, this is an honest client-side defense-in-depth measure that raises the difficulty bar from trivial text inspection to memory reverse engineering.
+## Consecuencias
+- **Transparencia Técnica**: Cero contraseñas, tokens determinísticos o secretos falsos en el código fuente o en `dist/`.
+- **Seguridad en Laboratorios**: El cierre de la pestaña revoca automáticamente el Modo Docente.
+- **Honestidad de Alcance**: La documentación establece con claridad que la restricción evita spoilers accidentales en el flujo de aprendizaje, sin pretender ser DRM ni control criptográfico anti-copia.

@@ -1,4 +1,4 @@
-# N-Reinas: Análisis Teórico, Correctness y Complejidad
+# N-Reinas: Análisis Teórico, Corrección y Complejidad
 
 ## 1. Planteo del Problema
 Dado un entero $N \ge 1$, el problema de las $N$-Reinas consiste en ubicar $N$ reinas sobre un tablero de ajedrez de dimensión $N \times N$ de manera tal que **ninguna reina amenace a otra**. En ajedrez, una reina puede moverse cualquier cantidad de casillas en su fila, en su columna o en cualquiera de sus dos diagonales.

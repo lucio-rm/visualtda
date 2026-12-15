@@ -2,10 +2,10 @@
 .curriculum-knowledge-graph-card {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: var(--radius-lg, 12px);
+  border-radius: var(--radius-md);
   padding: 1.5rem;
   margin-bottom: 2rem;
-  box-shadow: var(--shadow-sm);
+  box-shadow: none;
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
@@ -27,13 +27,14 @@
 }
 
 .ckg-paradigm-pill {
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  padding: 0.2rem 0.55rem;
-  border-radius: 9999px;
-  background: var(--accent-subtle, rgba(59, 130, 246, 0.12));
+  padding: 0.18rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent-subtle);
   color: var(--accent);
   border: 1px solid var(--border);
 }
@@ -45,9 +46,11 @@
 }
 
 .ckg-title {
+  font-family: var(--font-serif);
   margin: 0.25rem 0 0.5rem;
-  font-size: 1.35rem;
+  font-size: 1.4rem;
   font-weight: 700;
+  letter-spacing: -0.015em;
   color: var(--text);
 }
 
@@ -82,16 +85,16 @@
 }
 
 .ckg-stats-bar {
-  height: 6px;
+  height: 5px;
   background: var(--border);
-  border-radius: 9999px;
+  border-radius: 2px;
   overflow: hidden;
 }
 
 .ckg-stats-fill {
   height: 100%;
-  background: var(--accent-solid, #3b82f6);
-  border-radius: 9999px;
+  background: var(--accent-solid, var(--accent));
+  border-radius: 2px;
   transition: width 0.3s ease;
 }
 
@@ -139,16 +142,18 @@
 }
 
 .ckg-status-pill {
+  font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 600;
-  padding: 0.2rem 0.5rem;
-  border-radius: 9999px;
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0.15rem 0.45rem;
+  border-radius: var(--radius-sm);
 }
 
 .ckg-status-pill.completed {
-  background: var(--success-bg, rgba(34, 197, 94, 0.12));
-  color: var(--success-text, #16a34a);
-  border: 1px solid var(--success-border, rgba(34, 197, 94, 0.25));
+  background: var(--success-bg);
+  color: var(--success);
+  border: 1px solid var(--success);
 }
 
 .ckg-status-pill.pending {
@@ -188,8 +193,8 @@
 }
 
 .ckg-edge-line.hovered {
-  stroke: var(--accent-solid, #3b82f6);
-  stroke-width: 2.75px;
+  stroke: var(--accent);
+  stroke-width: 2.5px;
 }
 
 .ckg-node-group {
@@ -199,16 +204,15 @@
 
 .ckg-node-box {
   fill: var(--surface);
-  stroke: var(--border);
-  stroke-width: 1.5px;
-  transition: all 0.15s ease;
+  stroke: var(--border-strong);
+  stroke-width: 1.25px;
+  transition: stroke 0.15s ease, fill 0.15s ease;
 }
 
 .ckg-node-group:hover .ckg-node-box,
 .ckg-node-group.hovered .ckg-node-box {
   stroke: var(--accent);
   fill: var(--surface-hover);
-  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.08));
 }
 
 .ckg-node-group.completed .ckg-node-box {

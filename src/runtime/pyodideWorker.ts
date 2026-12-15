@@ -7,6 +7,8 @@ let pyodideInstance: any = null; // eslint-disable-line @typescript-eslint/no-ex
 let isInitializing = false;
 
 const PYODIDE_CDN_URL = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+const MAX_USER_CODE_BYTES = 200 * 1024;
+const MAX_HARNESS_CODE_BYTES = 64 * 1024;
 
 async function ensurePyodide(): Promise<any> { // eslint-disable-line @typescript-eslint/no-explicit-any
   if (pyodideInstance) return pyodideInstance;
@@ -52,7 +54,7 @@ async function ensurePyodide(): Promise<any> { // eslint-disable-line @typescrip
 
 self.onmessage = async (event: MessageEvent<WorkerInboundMessage>) => {
   const msg = event.data;
-  if (!msg || !msg.type) return;
+  if (!msg || typeof msg !== 'object' || !('type' in msg) || typeof msg.id !== 'string') return;
 
   if (msg.type === 'init') {
     try {
@@ -79,6 +81,25 @@ self.onmessage = async (event: MessageEvent<WorkerInboundMessage>) => {
 
   if (msg.type === 'run') {
     const startTime = performance.now();
+
+    if (
+      typeof msg.code !== 'string' ||
+      typeof msg.functionName !== 'string' ||
+      !Array.isArray(msg.args) ||
+      msg.code.length > MAX_USER_CODE_BYTES ||
+      (msg.harnessCode !== undefined && (typeof msg.harnessCode !== 'string' || msg.harnessCode.length > MAX_HARNESS_CODE_BYTES)) ||
+      (msg.harnessEntryFunction !== undefined && typeof msg.harnessEntryFunction !== 'string')
+    ) {
+      self.postMessage({
+        id: msg.id,
+        type: 'run_result',
+        success: false,
+        error: 'Solicitud de ejecución inválida o demasiado grande para el entorno Web Worker.',
+        executionTimeMs: 0
+      } satisfies WorkerRunResponse);
+      return;
+    }
+
     try {
       const pyodide = await ensurePyodide();
 
@@ -86,11 +107,15 @@ self.onmessage = async (event: MessageEvent<WorkerInboundMessage>) => {
       pyodide.globals.set('__user_code', msg.code);
       pyodide.globals.set('__user_fn_name', msg.functionName);
       pyodide.globals.set('__user_args_json', JSON.stringify(msg.args));
+      pyodide.globals.set('__harness_code', msg.harnessCode || '');
+      pyodide.globals.set('__harness_entry', msg.harnessEntryFunction || '');
 
       // Fixed wrapper script — no string interpolation of user inputs
       const wrapperScript = `
-import sys, io, json
+import sys, io, json as __vtda_json_mod, traceback as __vtda_tb
 
+__vtda_json_dumps = __vtda_json_mod.dumps
+__vtda_json_loads = __vtda_json_mod.loads
 __stdout_buffer = io.StringIO()
 __old_stdout = sys.stdout
 sys.stdout = __stdout_buffer
@@ -100,11 +125,11 @@ __raw_result = None
 __MAX_STDOUT_BYTES = 65536  # 64 KB pedagogical quota to prevent memory DoS
 
 try:
-    # 1. Execute student code in an isolated namespace
+    # 1. Execute untrusted student code in a fresh isolated namespace
     __ns = {}
     exec(__user_code, __ns)
 
-    # 2. Invoke the target function with provided arguments
+    # 2. Resolve target student function (supporting Spanish & English aliases)
     __target_fn = __ns.get(__user_fn_name)
     if __target_fn is None:
         __ALIASES = {
@@ -151,14 +176,23 @@ try:
                 __target_fn = __ns[__alias]
                 break
 
-    if __target_fn is not None:
-        __args_parsed = json.loads(__user_args_json)
-        __raw_result = __target_fn(*__args_parsed)
-    else:
+    if __target_fn is None or not callable(__target_fn):
         raise NameError(f"La función '{__user_fn_name}' no fue definida en el código.")
-except BaseException as e:
-    import traceback
-    __execution_error = traceback.format_exc()
+
+    __args_parsed = __vtda_json_loads(__user_args_json)
+
+    # 3. Execute optional evaluation harness in its own separate namespace
+    if __harness_code and __harness_entry:
+        __harness_ns = {'__student_fn': __target_fn}
+        exec(__harness_code, __harness_ns)
+        __harness_fn = __harness_ns.get(__harness_entry)
+        if __harness_fn is None or not callable(__harness_fn):
+            raise NameError(f"Error interno de evaluación: '{__harness_entry}' no disponible.")
+        __raw_result = __harness_fn(*__args_parsed)
+    else:
+        __raw_result = __target_fn(*__args_parsed)
+except BaseException:
+    __execution_error = __vtda_tb.format_exc()
 finally:
     sys.stdout = __old_stdout
     __captured_stdout = __stdout_buffer.getvalue()
@@ -166,14 +200,14 @@ finally:
         __captured_stdout = __captured_stdout[:__MAX_STDOUT_BYTES] + "\\n... [Salida truncada: límite pedagógico de 64 KB alcanzado] ..."
 
 try:
-    __serialized_output = json.dumps({
+    __serialized_output = __vtda_json_dumps({
         "success": __execution_error is None,
         "result": __raw_result,
         "stdout": __captured_stdout,
         "error": __execution_error
     })
-except (TypeError, OverflowError) as __ser_err:
-    __serialized_output = json.dumps({
+except (TypeError, OverflowError):
+    __serialized_output = __vtda_json_dumps({
         "success": False,
         "result": None,
         "stdout": __captured_stdout,
@@ -200,10 +234,30 @@ except (TypeError, OverflowError) as __ser_err:
         self.postMessage(response);
       } finally {
         // Clean up globals to prevent cross-execution leakage
-        pyodide.globals.delete('__user_code');
-        pyodide.globals.delete('__user_fn_name');
-        pyodide.globals.delete('__user_args_json');
-        pyodide.globals.delete('__serialized_output');
+        const tempKeys = [
+          '__user_code',
+          '__user_fn_name',
+          '__user_args_json',
+          '__harness_code',
+          '__harness_entry',
+          '__serialized_output',
+          '__raw_result',
+          '__captured_stdout',
+          '__execution_error',
+          '__ns',
+          '__harness_ns',
+          '__target_fn',
+          '__harness_fn',
+          '__args_parsed',
+          '__stdout_buffer'
+        ];
+        for (const k of tempKeys) {
+          try {
+            pyodide.globals.delete(k);
+          } catch {
+            // ignore missing keys
+          }
+        }
       }
     } catch (err: unknown) {
       const endTime = performance.now();

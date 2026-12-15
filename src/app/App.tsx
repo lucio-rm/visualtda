@@ -12,6 +12,7 @@ import { StudentProgressProvider, useStudentProgress } from '../context/StudentP
 import { formatTitleSpacing } from '../utils/textFormatting';
 import { Footer } from '../components/Footer';
 import { ThemeMode } from '../types/theme';
+import { useHashRoute } from '../hooks/useHashRoute';
 import './App.css';
 
 export type { ThemeMode };
@@ -21,12 +22,13 @@ const AppContent: React.FC = () => {
   const { completedCount, totalExercisesCount, records, isCompleted } = useStudentProgress();
   const [theme, setTheme] = useState<ThemeMode>(() => {
     const saved = localStorage.getItem('visual_tda_theme');
-    return (saved as ThemeMode) || 'dark';
+    return (saved as ThemeMode) || 'light';
   });
 
-  const [activeCategoryId, setActiveCategoryId] = useState<string | null>(null);
-  const [selectedExerciseId, setSelectedExerciseId] = useState<string | null>(null);
-  const [targetPhase, setTargetPhase] = useState<ExercisePhase | undefined>(undefined);
+  const { route, navigateToCatalog, navigateToCategory, navigateToExercise } = useHashRoute();
+  const activeCategoryId = route.view === 'catalog' ? route.categoryId : null;
+  const selectedExerciseId = route.view === 'exercise' ? route.exerciseId : null;
+  const targetPhase = route.view === 'exercise' ? route.phase : undefined;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -48,15 +50,19 @@ const AppContent: React.FC = () => {
   const selectedExercise = selectedExerciseId ? registry.getExercise(selectedExerciseId) : undefined;
 
   const handleSelectExercise = (id: string, phase?: ExercisePhase) => {
-    setSelectedExerciseId(id);
-    setTargetPhase(phase || 'discover');
+    navigateToExercise(id, phase || 'discover');
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
   const handleHomeClick = () => {
-    setSelectedExerciseId(null);
-    setTargetPhase(undefined);
+    navigateToCatalog();
     window.scrollTo({ top: 0, behavior: 'instant' });
+  };
+
+  const handlePhaseChange = (nextPhase: ExercisePhase) => {
+    if (selectedExerciseId) {
+      navigateToExercise(selectedExerciseId, nextPhase);
+    }
   };
 
   const exerciseConfig = selectedExercise ? getExerciseViewConfig(selectedExercise.id) : {};
@@ -96,36 +102,61 @@ const AppContent: React.FC = () => {
       />
 
       <main className="app-main" id="main-content">
-        {!selectedExercise ? (
+        {route.view === 'not-found' ? (
+          <section className="route-not-found-card card-panel" role="status" aria-labelledby="route-not-found-title">
+            <span className="route-not-found-badge">404</span>
+            <h2 id="route-not-found-title">
+              {language === 'es' ? 'Ruta o ejercicio no encontrado' : 'Route or exercise not found'}
+            </h2>
+            <p>
+              {language === 'es'
+                ? 'La dirección solicitada no corresponde a ninguna categoría o ejercicio disponible en Visual TDA:'
+                : 'The requested URL does not match any category or exercise available in Visual TDA:'}{' '}
+              <code>{route.rawHash}</code>
+            </p>
+            <button type="button" className="btn-primary" onClick={handleHomeClick}>
+              {language === 'es' ? 'Volver al catálogo principal' : 'Back to main catalog'}
+            </button>
+          </section>
+        ) : !selectedExercise ? (
           <>
             <section className="welcome-banner">
-              <h2>{t(dict.welcomeTitle)}</h2>
-              <p>{t(dict.welcomeLead)}</p>
-
-              {/* Student Progress Bar */}
-              <div className="student-overall-progress-card">
-                <div className="progress-header-row">
-                  <span className="progress-title">
-                    {language === 'es' ? 'Progreso de Dominio Académico' : 'Academic Mastery Progress'}:
+              <div className="welcome-masthead">
+                <div className="welcome-masthead-copy">
+                  <span className="welcome-eyebrow">
+                    {language === 'es'
+                      ? 'Teoría de Algoritmos · Cuaderno Interactivo de Estudio'
+                      : 'Theory of Algorithms · Interactive Study Workbench'}
                   </span>
-                  <span className="progress-stats">
-                    <strong>{completedCount}</strong> / {totalExercisesCount} {language === 'es' ? 'ejercicios completados' : 'exercises completed'} ({progressPercent}%)
-                  </span>
+                  <h2>{t(dict.welcomeTitle)}</h2>
+                  <p>{t(dict.welcomeLead)}</p>
                 </div>
-                <div className="progress-track" role="progressbar" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}>
-                  <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
+
+                {/* Course Progress Summary */}
+                <div className="student-overall-progress-card">
+                  <div className="progress-header-row">
+                    <span className="progress-title">
+                      {language === 'es' ? 'Avance del programa' : 'Course progress'}
+                    </span>
+                    <span className="progress-stats">
+                      <strong>{completedCount}</strong> / {totalExercisesCount} ({progressPercent}%)
+                    </span>
+                  </div>
+                  <div className="progress-track" role="progressbar" aria-valuenow={progressPercent} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="progress-fill" style={{ width: `${progressPercent}%` }} />
+                  </div>
                 </div>
               </div>
 
               {inProgressExercise ? (
                 <div className="recommended-start-card">
                   <div className="recommended-text">
-                    <span className="recommended-tag">{language === 'es' ? 'CONTINUAR APRENDIENDO' : 'CONTINUE LEARNING'}</span>
+                    <span className="recommended-tag">{language === 'es' ? 'En curso' : 'In progress'}</span>
                     <h4>{formatTitleSpacing(t(inProgressExercise.title))}</h4>
                     <p>
                       {language === 'es'
-                        ? `Tu progreso actual en este problema está registrado. Retomá la exploración o implementación formal.`
-                        : `Your progress on this problem is active. Resume your visual exploration or formal code solution.`}
+                        ? 'Retomá la exploración visual o tu implementación en Python desde donde la dejaste.'
+                        : 'Resume your visual exploration or Python implementation right where you left off.'}
                     </p>
                   </div>
                   <button
@@ -148,12 +179,12 @@ const AppContent: React.FC = () => {
               ) : completedCount === 0 ? (
                 <div className="recommended-start-card">
                   <div className="recommended-text">
-                    <span className="recommended-tag">{language === 'es' ? 'PUNTO DE PARTIDA SUGERIDO' : 'RECOMMENDED START'}</span>
+                    <span className="recommended-tag">{language === 'es' ? 'Lectura inicial sugerida' : 'Suggested starting exercise'}</span>
                     <h4>{formatTitleSpacing(language === 'es' ? 'Selección de Intervalos (Algoritmos Greedy)' : 'Interval Scheduling (Greedy Algorithms)')}</h4>
                     <p>
                       {language === 'es'
-                        ? 'Explorá por qué las heurísticas intuitivas (menor duración, inicio temprano) fallan con contraejemplos interactivos, y cómo Earliest Finish Time garantiza el óptimo global mediante argumento de intercambio.'
-                        : 'Explore why intuitive greedy heuristics fail with interactive counterexamples, and how Earliest Finish Time guarantees the global optimum via exchange argument.'}
+                        ? 'Compará heurísticas intuitivas mediante contraejemplos y analizá por qué el criterio de fin más temprano alcanza el óptimo por argumento de intercambio.'
+                        : 'Compare intuitive heuristics through counterexamples and analyze why Earliest Finish Time achieves optimality via an exchange argument.'}
                     </p>
                   </div>
                   <button
@@ -161,13 +192,13 @@ const AppContent: React.FC = () => {
                     className="btn-start-recommended"
                     onClick={() => handleSelectExercise('interval-scheduling', 'discover')}
                   >
-                    {language === 'es' ? 'Comenzar con Intervalos (Descubrir) →' : 'Start with Intervals (Discover) →'}
+                    {language === 'es' ? 'Abrir Selección de Intervalos →' : 'Open Interval Scheduling →'}
                   </button>
                 </div>
               ) : nextCurricularExercise ? (
                 <div className="recommended-start-card">
                   <div className="recommended-text">
-                    <span className="recommended-tag">{language === 'es' ? 'SIGUIENTE EN LA CURRÍCULA' : 'NEXT IN CURRICULUM'}</span>
+                    <span className="recommended-tag">{language === 'es' ? 'Siguiente en el programa' : 'Next in syllabus'}</span>
                     <h4>{formatTitleSpacing(t(nextCurricularExercise.title))}</h4>
                     <p>{t(nextCurricularExercise.subtitle)}</p>
                   </div>
@@ -176,7 +207,7 @@ const AppContent: React.FC = () => {
                     className="btn-start-recommended"
                     onClick={() => handleSelectExercise(nextCurricularExercise.id, 'discover')}
                   >
-                    {language === 'es' ? 'Iniciar siguiente ejercicio →' : 'Start next exercise →'}
+                    {language === 'es' ? 'Abrir siguiente ejercicio →' : 'Open next exercise →'}
                   </button>
                 </div>
               ) : null}
@@ -189,7 +220,7 @@ const AppContent: React.FC = () => {
               <CategoryNav
                 categories={categories}
                 activeCategoryId={activeCategoryId}
-                onSelectCategory={setActiveCategoryId}
+                onSelectCategory={navigateToCategory}
               />
               <ExerciseList
                 exercises={exercises}
@@ -202,6 +233,7 @@ const AppContent: React.FC = () => {
           <ExerciseView
             exercise={selectedExercise}
             initialPhase={targetPhase}
+            onPhaseChange={handlePhaseChange}
             onBackToCatalog={handleHomeClick}
             onSelectExercise={(id) => handleSelectExercise(id, 'discover')}
             {...exerciseConfig}
