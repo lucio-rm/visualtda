@@ -21,8 +21,10 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
     role: 'img'
   };
 
-  const key = (problemId || exerciseId)
-    .replace(/-backtracking|-dyc|-greedy|-dp|-reduction|-formulation|-approx$/, '');
+  const rawKey = exerciseId === 'vertex-cover-approx' || exerciseId === 'vertex-cover-reduction'
+    ? exerciseId
+    : (problemId || exerciseId);
+  const key = rawKey.replace(/-backtracking|-dyc|-greedy|-dp|-formulation$/, '');
 
   switch (key) {
     case 'n-queens':
@@ -255,6 +257,7 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
       );
 
     case 'vertex-cover-approx':
+    case 'minimum-vertex-cover':
       return (
         <svg {...commonProps} aria-label={language === 'es' ? 'Grafo con nodos seleccionados en la cobertura de vértices' : 'Graph with nodes selected in vertex cover'}>
           {/* Edges */}
@@ -438,7 +441,7 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
           <polygon points="130,10 145,15 130,20" fill="#ef4444" />
           {/* Neighbor inequality indicators */}
           <text x="95" y="55" fill="var(--text-muted, #94a3b8)" fontSize="13">A[p-1] ≤</text>
-          <text x="130" y="42" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="bold">{language === 'es' ? 'Pico A[p]' : 'Peak A[p]'}</text>
+          <text x="130" y="42" textAnchor="middle" fill="var(--text)" fontSize="13" fontWeight="bold">{language === 'es' ? 'Pico A[p]' : 'Peak A[p]'}</text>
           <text x="155" y="55" fill="var(--text-muted, #94a3b8)" fontSize="13">≥ A[p+1]</text>
           <text x="120" y="105" textAnchor="middle" fill="var(--success, #10b981)" fontSize="13">{language === 'es' ? 'Búsqueda D&C: O(log N)' : 'D&C Search: O(log N)'}</text>
         </svg>
@@ -455,8 +458,8 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
           <line x1="40" y1="85" x2="70" y2="35" stroke="var(--border, #475569)" strokeWidth="2" />
           <line x1="70" y1="35" x2="110" y2="100" stroke="var(--border, #475569)" strokeWidth="2" />
           {/* Nodes with k=3 distinct colors */}
-          {/* Color 1: Indigo */}
-          <circle cx="70" cy="35" r="13" fill="#6366f1" stroke="#ffffff" strokeWidth="2" />
+          {/* Color 1: Accent */}
+          <circle cx="70" cy="35" r="13" fill="var(--accent-solid, var(--accent))" stroke="#ffffff" strokeWidth="2" />
           <text x="70" y="39" textAnchor="middle" fill="#ffffff" fontSize="13" fontWeight="bold">C1</text>
           {/* Color 2: Emerald */}
           <circle cx="150" cy="35" r="13" fill="#10b981" stroke="#ffffff" strokeWidth="2" />
@@ -502,6 +505,8 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
       );
 
     case 'reduction-is-vc':
+    case 'vertex-cover-reduction':
+    case 'independent-set-vertex-cover':
       return (
         <svg {...commonProps} aria-label={language === 'es' ? 'Reducción polinomial entre Conjunto Independiente y Cobertura de Vértices' : 'Polynomial reduction between Independent Set and Vertex Cover'}>
           {/* Vertex set V boundary */}

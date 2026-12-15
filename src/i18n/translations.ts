@@ -85,8 +85,8 @@ export const TRANSLATIONS: TranslationsDictionary = {
     en: 'Algorithm Design and Analysis'
   },
   welcomeLead: {
-    es: 'Aprendé algoritmos fundamentales de forma interactiva y rigurosa. Observá su ejecución, comprendé los invariantes de corrección y analizá su complejidad computacional.',
-    en: 'Learn fundamental algorithms interactively and rigorously. Observe step execution, understand correctness invariants, and analyze computational complexity.'
+    es: 'Entorno interactivo para estudiar algoritmos clásicos: explorá instancias, implementá en Python dentro del navegador y verificá invariantes y cotas asintóticas.',
+    en: 'Interactive environment for studying classic algorithms: explore problem instances, code in Python inside the browser, and inspect invariants and asymptotic bounds.'
   },
   catalogTitle: {
     es: 'Categorías y Técnicas',
@@ -193,16 +193,16 @@ export const TRANSLATIONS: TranslationsDictionary = {
     en: 'Speed:'
   },
   footerText: {
-    es: 'Visual TDA — Principios: KISS · Separación Algoritmo/UI · Correctness Pedagógica · FIUBA',
-    en: 'Visual TDA — Principles: KISS · Algorithm/UI Separation · Pedagogical Correctness · FIUBA'
+    es: 'Visual TDA — Separación Algoritmo/UI · Rigor Pedagógico · FIUBA',
+    en: 'Visual TDA — Algorithm/UI Separation · Pedagogical Rigor · FIUBA'
   },
   solveTitle: {
-    es: '2. Resolver: Planteá tu Solución Algorítmica',
-    en: '2. Solve: Formulate Your Algorithmic Solution'
+    es: '2. Resolver: Planteo e Implementación en Python',
+    en: '2. Solve: Formulation & Python Implementation'
   },
   solveLead: {
-    es: 'Implementá el algoritmo. Si te trabás, podés consultar pistas progresivas o solicitar ver la solución oficial en cualquier momento.',
-    en: 'Implement the algorithm. If you get stuck, use progressive hints or view the official solution at any time.'
+    es: 'Escribí tu implementación y ejecutá la batería de pruebas local o en Python (WebAssembly). Podés consultar pistas progresivas o pasar directamente al análisis formal.',
+    en: 'Write your implementation and run the local or Python (WebAssembly) test suite. You may unlock progressive hints or proceed to the formal analysis at any time.'
   },
   hintsDesc: {
     es: 'Descubrí pistas sólo si las necesitás para destrabar tu razonamiento:',
@@ -249,12 +249,12 @@ export const TRANSLATIONS: TranslationsDictionary = {
     en: 'Runs your code in real Python compiled to WebAssembly inside a Web Worker'
   },
   understandTitle: {
-    es: '3. Comprender: Solución en Python, Correctness y Complejidad',
+    es: '3. Comprender: Solución en Python, Corrección y Complejidad',
     en: '3. Understand: Python Solution, Correctness & Complexity'
   },
   understandLead: {
-    es: 'Analizá en detalle cómo opera el algoritmo óptimo. Observá la traza paso a paso y comprendé la demostración de corrección formal.',
-    en: 'Analyze in detail how the optimal algorithm works. Observe the step-by-step trace and understand the correctness proof.'
+    es: 'Inspeccioná la traza paso a paso del algoritmo, su demostración de corrección y las cotas de complejidad temporal y espacial.',
+    en: 'Inspect the step-by-step execution trace, correctness proof, and asymptotic time and space bounds.'
   },
   understandVisualizerHeading: {
     es: 'Ejecución Visual y Traza de Estados',

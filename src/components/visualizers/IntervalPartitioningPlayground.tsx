@@ -687,7 +687,7 @@ export const IntervalPartitioningPlayground: React.FC = () => {
           type="text"
           value={newName}
           onChange={(e) => setNewName(e.target.value)}
-          placeholder="Nombre"
+          placeholder={language === 'es' ? 'Nombre' : 'Label'}
           style={{
             padding: '0.3rem 0.5rem',
             backgroundColor: 'var(--canvas-bg)',

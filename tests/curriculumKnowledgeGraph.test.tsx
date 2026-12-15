@@ -2,7 +2,8 @@
 import { describe, it, expect, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot } from 'react-dom/client';
-import { CurriculumKnowledgeGraph } from '../src/components/CurriculumKnowledgeGraph';
+import { CurriculumKnowledgeGraph, KNOWLEDGE_NODES_IDS } from '../src/components/CurriculumKnowledgeGraph';
+import { registry } from '../src/engine/registry';
 import { LanguageProvider } from '../src/i18n/LanguageContext';
 import { StudentProgressProvider } from '../src/context/StudentProgressContext';
 import type { ExerciseMetadata } from '../src/types';
@@ -34,8 +35,8 @@ describe('CurriculumKnowledgeGraph Component', () => {
       tags: ['greedy']
     },
     {
-      id: 'weighted-interval',
-      problemId: 'weighted-interval',
+      id: 'weighted-interval-scheduling',
+      problemId: 'weighted-interval-scheduling',
       techniqueId: 'dynamic-programming',
       categoryId: 'dynamic-programming',
       order: 3,
@@ -118,5 +119,13 @@ describe('CurriculumKnowledgeGraph Component', () => {
 
     expect(container.textContent).toContain('KT Ch 5.1');
     expect(container.textContent).toContain('Divide & Conquer');
+  });
+
+  it('maps every graph node ID to an existing exercise in the registry (zero broken routes)', () => {
+    const validIds = new Set(registry.getExercises().map((ex) => ex.id));
+    expect(KNOWLEDGE_NODES_IDS.length).toBeGreaterThanOrEqual(10);
+    for (const nodeId of KNOWLEDGE_NODES_IDS) {
+      expect(validIds.has(nodeId), `Broken knowledge graph node ID: ${nodeId}`).toBe(true);
+    }
   });
 });

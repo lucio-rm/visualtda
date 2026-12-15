@@ -28,8 +28,10 @@ describe('MathTypography Engine', () => {
     expect(formatMathFormula('\\frac{n}{2}')).toBe('(n / 2)');
   });
 
-  it('safely handles empty strings and plain text without distortion', () => {
+  it('safely handles empty strings, uppercase superscripts, and multi-char identifiers', () => {
     expect(formatMathFormula('')).toBe('');
     expect(formatMathFormula('Algoritmo Greedy')).toBe('Algoritmo Greedy');
+    expect(formatMathFormula('2^N')).toBe('2ᴺ');
+    expect(formatMathFormula('x_mid')).toBe('x_mid');
   });
 });

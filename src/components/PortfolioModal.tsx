@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   exportPortfolioData,
   exportPortfolioMarkdown,
+  importPortfolioData,
   clearAllLocalUserData,
   triggerDownload
 } from '../utils/portfolioExportImport';
@@ -23,11 +24,15 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
   const [activeTab, setActiveTab] = useState<'portfolio' | 'shortcuts'>(initialTab);
   const [confirmClearStep, setConfirmClearStep] = useState(false);
   const [clearDoneNotice, setClearDoneNotice] = useState(false);
+  const [importFeedback, setImportFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [, setRefreshTick] = useState(0);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     setActiveTab(initialTab);
     setConfirmClearStep(false);
     setClearDoneNotice(false);
+    setImportFeedback(null);
   }, [isOpen, initialTab]);
 
   useEffect(() => {
@@ -62,7 +67,48 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
   const handleConfirmClearLocalData = () => {
     clearAllLocalUserData();
     setConfirmClearStep(false);
+    setImportFeedback(null);
     setClearDoneNotice(true);
+    setRefreshTick((n) => n + 1);
+  };
+
+  const handleImportJsonFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const rawText = await file.text();
+      const result = importPortfolioData(rawText);
+      if (result.success) {
+        setImportFeedback({
+          type: 'success',
+          message:
+            language === 'es'
+              ? `Portafolio importado correctamente (${result.importedCount} registros sincronizados).`
+              : `Portfolio imported successfully (${result.importedCount} records synchronized).`
+        });
+        setClearDoneNotice(false);
+        setRefreshTick((n) => n + 1);
+      } else {
+        setImportFeedback({
+          type: 'error',
+          message:
+            result.error ||
+            (language === 'es' ? 'No se pudo validar el archivo JSON.' : 'Could not validate the JSON file.')
+        });
+      }
+    } catch {
+      setImportFeedback({
+        type: 'error',
+        message:
+          language === 'es'
+            ? 'No se pudo leer el archivo seleccionado.'
+            : 'Could not read the selected file.'
+      });
+    } finally {
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
   };
 
   return (
@@ -93,8 +139,8 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
             </svg>
             <h3 id="portfolio-modal-title" className="portfolio-modal-title">
               {language === 'es'
-                ? 'Portafolio Académico y Productividad'
-                : 'Academic Portfolio & Productivity'}
+                ? 'Portafolio y Atajos de Teclado'
+                : 'Portfolio & Keyboard Shortcuts'}
             </h3>
           </div>
           <button
@@ -155,7 +201,7 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                     </tr>
                     <tr>
                       <td><kbd>Ctrl</kbd> + <kbd>Enter</kbd></td>
-                      <td>{language === 'es' ? 'Ejecutar pruebas en Python (Pyodide / TS)' : 'Run Python tests (Pyodide / TS)'}</td>
+                      <td>{language === 'es' ? 'Ejecutar pruebas rápidas sobre la solución' : 'Run test suite on current solution'}</td>
                       <td>{language === 'es' ? 'Fase Resolver' : 'Solve Phase'}</td>
                     </tr>
                     <tr>
@@ -224,13 +270,13 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                 </div>
               </div>
 
-              {/* Export Actions */}
+              {/* Export & Import Actions */}
               <div className="portfolio-action-card">
-                <h4>{language === 'es' ? 'Exportar Portafolio Personal' : 'Export Personal Portfolio'}</h4>
+                <h4>{language === 'es' ? 'Exportar e Importar Portafolio' : 'Export & Import Portfolio'}</h4>
                 <p>
                   {language === 'es'
-                    ? 'Descargá un reporte consolidado en Markdown con tus soluciones en Python para respaldar tu código o presentarlo en clase.'
-                    : 'Download a consolidated Markdown report with your Python solutions to archive your work or submit for coursework.'}
+                    ? 'Descargá un reporte en Markdown o una copia JSON de tu progreso, o restaurá una copia JSON validada desde otro equipo.'
+                    : 'Download a Markdown report or JSON backup of your progress, or restore a validated JSON backup from another device.'}
                 </p>
                 <div className="portfolio-btn-row">
                   <button
@@ -247,7 +293,27 @@ export const PortfolioModal: React.FC<PortfolioModalProps> = ({
                   >
                     {language === 'es' ? 'Descargar Copia JSON' : 'Download JSON Backup'}
                   </button>
+                  <button
+                    type="button"
+                    className="btn btn-secondary portfolio-import-btn"
+                    onClick={() => fileInputRef.current?.click()}
+                  >
+                    {language === 'es' ? 'Importar Copia JSON' : 'Import JSON Backup'}
+                  </button>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={handleImportJsonFile}
+                    aria-label={language === 'es' ? 'Seleccionar archivo JSON de portafolio' : 'Select portfolio JSON file'}
+                    style={{ display: 'none' }}
+                  />
                 </div>
+                {importFeedback && (
+                  <div className={`portfolio-alert ${importFeedback.type}`} role="status">
+                    {importFeedback.message}
+                  </div>
+                )}
               </div>
 
               {/* Shared-Computer Cleanup Control */}

@@ -3,6 +3,7 @@ import { ExerciseMetadata } from '../types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { ExerciseHeaderIllustration } from './illustrations/ExerciseHeaderIllustration';
 import { getExerciseInsight } from '../engine/exerciseContextInsights';
+import { formatMathFormula } from '../utils/mathTypography';
 
 interface DiscoverViewProps {
   exercise: ExerciseMetadata;
@@ -44,38 +45,38 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
             <h4 style={{ margin: '0 0 0.75rem 0' }}>{language === 'es' ? 'Especificación del Problema' : 'Problem Specification'}</h4>
             <p className="problem-statement">{t(exercise.subtitle)}</p>
 
-            <div className="formal-spec-box" style={{ margin: '1rem 0', padding: '0.85rem 1rem', background: 'var(--surface-hover)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)' }}>
-              <div style={{ marginBottom: '0.5rem' }}>
-                <span style={{ fontSize: '0.8125rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', display: 'block' }}>
-                  {language === 'es' ? 'Entrada Formal (Input):' : 'Formal Input:'}
+            <div className="formal-spec-box">
+              <div className="formal-spec-row">
+                <span className="formal-spec-label">
+                  {language === 'es' ? 'Entrada formal' : 'Formal input'}
                 </span>
-                <span style={{ fontSize: '0.9rem', color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>
-                  {t(insight.formalInput)}
+                <span className="formal-spec-value">
+                  {formatMathFormula(t(insight.formalInput))}
                 </span>
               </div>
-              <div>
-                <span style={{ fontSize: '0.8125rem', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-muted)', display: 'block' }}>
-                  {language === 'es' ? 'Salida Esperada (Output):' : 'Expected Output:'}
+              <div className="formal-spec-row">
+                <span className="formal-spec-label">
+                  {language === 'es' ? 'Salida esperada' : 'Expected output'}
                 </span>
-                <span style={{ fontSize: '0.9rem', color: 'var(--text)', fontFamily: 'var(--font-mono)' }}>
-                  {t(insight.formalOutput)}
+                <span className="formal-spec-value">
+                  {formatMathFormula(t(insight.formalOutput))}
                 </span>
               </div>
             </div>
 
-            <div className="academic-context-box" style={{ marginTop: '1rem' }}>
-              <h5 style={{ fontSize: '0.95rem', fontWeight: 600, color: 'var(--text)', marginBottom: '0.5rem' }}>
-                {language === 'es' ? 'Contexto y Perspectiva Algorítmica:' : 'Context & Algorithmic Perspective:'}
+            <div className="academic-context-box">
+              <h5 className="academic-context-heading">
+                {language === 'es' ? 'Contexto y propiedad algorítmica' : 'Context & algorithmic property'}
               </h5>
-              <div style={{ fontSize: '0.875rem', lineHeight: 1.6, color: 'var(--text-muted)', marginBottom: '0.75rem' }}>
+              <p className="academic-context-history">
                 {t(insight.historicalContext)}
-              </div>
-              <div style={{ fontSize: '0.875rem', lineHeight: 1.6, color: 'var(--text)', background: 'var(--surface)', borderLeft: '3px solid var(--accent)', padding: '0.5rem 0.75rem', borderRadius: '0 var(--radius-sm) var(--radius-sm) 0', marginBottom: '0.75rem' }}>
-                <strong>{language === 'es' ? 'Principio central: ' : 'Core principle: '}</strong>
+              </p>
+              <div className="academic-note-principle">
+                <strong>{language === 'es' ? 'Propiedad central: ' : 'Core property: '}</strong>
                 {t(insight.algorithmicPerspective)}
               </div>
-              <div style={{ fontSize: '0.85rem', lineHeight: 1.5, color: 'var(--error)', background: 'var(--error-bg)', padding: '0.5rem 0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)' }}>
-                <strong>{language === 'es' ? 'Trampa de la intuición ingenua: ' : 'Naive heuristic trap: '}</strong>
+              <div className="academic-note-pitfall">
+                <strong>{language === 'es' ? 'Limitación del enfoque ingenuo: ' : 'Common heuristic pitfall: '}</strong>
                 {t(insight.naiveTrapWarning)}
               </div>
             </div>
@@ -83,9 +84,9 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
         )}
 
         <div className={`interactive-playground-card ${isNarrativeCollapsed ? 'expanded-fullwidth' : ''}`}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-            <h4 style={{ margin: 0 }}>{language === 'es' ? 'Espacio de Experimentación Interactiva' : 'Interactive Experimentation Playground'}</h4>
-            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          <div className="playground-panel-header">
+            <h4>{language === 'es' ? 'Espacio de Experimentación Interactiva' : 'Interactive Experimentation Playground'}</h4>
+            <div className="playground-panel-controls">
               {!isNarrativeCollapsed && (
                 <button
                   type="button"
@@ -96,52 +97,26 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                       ? (language === 'es' ? 'Cambiar a vista apilada vertical (ancho completo)' : 'Switch to stacked view (full width)')
                       : (language === 'es' ? 'Cambiar a vista dividida en 2 columnas' : 'Switch to split side-by-side view')
                   }
-                  style={{
-                    background: 'var(--surface-hover)',
-                    color: 'var(--text)',
-                    border: '1px solid var(--border)',
-                    borderRadius: '4px',
-                    padding: '0.25rem 0.65rem',
-                    fontSize: '0.8rem',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '0.35rem'
-                  }}
                 >
                   {layoutMode === 'split' ? (
-                    <>{language === 'es' ? '↕ Vista Apilada' : '↕ Stacked View'}</>
+                    <>{language === 'es' ? 'Vista apilada' : 'Stacked view'}</>
                   ) : (
-                    <>{language === 'es' ? '↔ Vista Dividida' : '↔ Split View'}</>
+                    <>{language === 'es' ? 'Vista dividida' : 'Split view'}</>
                   )}
                 </button>
               )}
               <button
                 type="button"
-                className="btn-toggle-narrative"
+                className={`btn-toggle-narrative ${isNarrativeCollapsed ? 'active' : ''}`}
                 onClick={() => setIsNarrativeCollapsed(!isNarrativeCollapsed)}
                 title={isNarrativeCollapsed
                   ? (language === 'es' ? 'Mostrar enunciado del problema' : 'Show problem statement')
                   : (language === 'es' ? 'Ocultar enunciado y expandir visualizador a ancho completo' : 'Hide problem and expand playground')}
-                style={{
-                  background: isNarrativeCollapsed ? 'var(--accent)' : 'var(--surface-hover)',
-                  color: isNarrativeCollapsed ? 'var(--accent-contrast)' : 'var(--text)',
-                  border: '1px solid var(--border)',
-                  borderRadius: '4px',
-                  padding: '0.25rem 0.65rem',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '0.35rem'
-                }}
               >
                 {isNarrativeCollapsed ? (
-                  <>{language === 'es' ? 'Mostrar Problema' : 'Show Problem'}</>
+                  <>{language === 'es' ? 'Mostrar enunciado' : 'Show statement'}</>
                 ) : (
-                  <>{language === 'es' ? 'Ocultar Problema' : 'Hide Problem'}</>
+                  <>{language === 'es' ? 'Ocultar enunciado' : 'Hide statement'}</>
                 )}
               </button>
             </div>

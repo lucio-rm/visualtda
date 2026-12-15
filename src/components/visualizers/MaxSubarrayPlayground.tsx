@@ -224,7 +224,7 @@ export const MaxSubarrayPlayground: React.FC = () => {
             setUserEnd(null);
             setError(null);
           }}
-          placeholder="Ej: 5, -4, 2, 4, -1"
+          placeholder={language === 'es' ? 'Ej: 5, -4, 2, 4, -1' : 'E.g. 5, -4, 2, 4, -1'}
           className="array-text-input"
         />
         {error && <div className="error-message">{error}</div>}

@@ -60,11 +60,29 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
     return requested === 'understand' && !isEffectiveUnlocked && !hasTracePreview;
   });
 
-  const commitPhase = (nextPhase: ExercisePhase) => {
+  const commitPhase = React.useCallback((nextPhase: ExercisePhase) => {
     setPhase(nextPhase);
     onPhaseChange?.(nextPhase);
     window.scrollTo({ top: 0, behavior: 'instant' });
-  };
+  }, [onPhaseChange]);
+
+  const dismissFrictionModal = React.useCallback(() => {
+    setShowFrictionModal(false);
+    if (initialPhase === 'understand' && !isEffectiveUnlocked) {
+      commitPhase('discover');
+    }
+  }, [initialPhase, isEffectiveUnlocked, commitPhase]);
+
+  React.useEffect(() => {
+    if (!showFrictionModal) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        dismissFrictionModal();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [showFrictionModal, dismissFrictionModal]);
 
   React.useEffect(() => {
     const nextPhase = initialPhase || 'discover';
@@ -214,9 +232,25 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
       </div>
 
       {showFrictionModal && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="phase-friction-title">
-          <div className="modal-card">
-            <h4 id="phase-friction-title">{t(dict.skipModalTitle)}</h4>
+        <div
+          className="modal-overlay"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="phase-friction-title"
+          onClick={dismissFrictionModal}
+        >
+          <div className="modal-card" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header-row">
+              <h4 id="phase-friction-title">{t(dict.skipModalTitle)}</h4>
+              <button
+                type="button"
+                className="modal-close-btn"
+                onClick={dismissFrictionModal}
+                aria-label={language === 'es' ? 'Cerrar diálogo' : 'Close dialog'}
+              >
+                ×
+              </button>
+            </div>
             <p>{t(dict.skipModalBody)}</p>
             <div className="modal-actions">
               <button
@@ -238,7 +272,7 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
                   commitPhase('understand');
                 }}
               >
-                {t({ es: 'Explorar Traza y Teoría (Solución Python protegida)', en: 'Explore Trace & Theory (Python Solution Protected)' })}
+                {t({ es: 'Explorar Traza y Teoría', en: 'Explore Trace & Theory' })}
               </button>
             </div>
           </div>

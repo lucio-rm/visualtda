@@ -125,7 +125,7 @@ export const MedianOfMediansPlayground: React.FC = () => {
           type="text"
           value={arrayInputStr}
           onChange={(e) => handleArrayInputChange(e.target.value)}
-          placeholder="Ej: 12, 3, 5, 7, 4, 19, 26, 22, 1"
+          placeholder={language === 'es' ? 'Ej: 12, 3, 5, 7, 4, 19, 26, 22, 1' : 'E.g. 12, 3, 5, 7, 4, 19, 26, 22, 1'}
           style={{
             flex: 1,
             padding: '0.35rem 0.5rem',
