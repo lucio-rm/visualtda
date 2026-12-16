@@ -3,10 +3,11 @@ import { defineConfig, devices } from '@playwright/test';
 
 const resolvedExecutablePath =
   process.env.CHROMIUM_PATH ||
-  (fs.existsSync('/snap/bin/chromium') ? '/snap/bin/chromium' : undefined);
+  (!process.env.CI && fs.existsSync('/snap/bin/chromium') ? '/snap/bin/chromium' : undefined);
 
-const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:4173';
+const webServerHost = process.env.PLAYWRIGHT_HOST || '127.0.0.1';
 const webServerPort = Number(process.env.PLAYWRIGHT_PORT || '4173');
+const baseURL = process.env.PLAYWRIGHT_BASE_URL || `http://${webServerHost}:${webServerPort}`;
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -47,8 +48,8 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: `npm run preview -- --port ${webServerPort}`,
-          port: webServerPort,
+          command: `npm run preview -- --host ${webServerHost} --port ${webServerPort} --strictPort`,
+          url: baseURL,
           reuseExistingServer: !process.env.CI,
           timeout: 30000
         }
