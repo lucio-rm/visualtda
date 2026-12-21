@@ -7,6 +7,7 @@ import {
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './InversionCountingVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 interface InversionPreset {
   id: string;
@@ -332,16 +333,16 @@ export const InversionCountingVisualizer: React.FC = () => {
           aria-label={language === 'es' ? 'Paso Anterior' : 'Previous Step'}
           className="timeline-btn"
         >
-          ←
+          <StepBackIcon />
         </button>
         <button
           type="button"
           onClick={togglePlay}
-          className="timeline-btn play-btn"
+          className={`timeline-btn play-btn ${isPlaying ? 'is-playing' : ''}`}
           title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
           aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
         >
-          {isPlaying ? '❚❚' : '▶'}
+          <PlayPauseIcon isPlaying={isPlaying} />
         </button>
         <button
           type="button"
@@ -351,7 +352,7 @@ export const InversionCountingVisualizer: React.FC = () => {
           aria-label={language === 'es' ? 'Paso Siguiente' : 'Next Step'}
           className="timeline-btn"
         >
-          →
+          <StepForwardIcon />
         </button>
         <button
           type="button"
@@ -360,7 +361,7 @@ export const InversionCountingVisualizer: React.FC = () => {
           aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
           className="timeline-btn"
         >
-          ↺
+          <ResetIcon />
         </button>
 
         <div className="timeline-scrubber" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1 }}>

@@ -308,6 +308,7 @@
 }
 
 .huff-char-pill {
+  font-family: var(--font-mono);
   font-weight: 700;
   color: var(--accent, #2563eb);
 }
@@ -353,6 +354,7 @@
 }
 
 .huff-stream-token .token-char {
+  font-family: var(--font-mono);
   font-size: 0.8125rem;
   color: var(--accent, #2563eb);
   font-weight: 700;

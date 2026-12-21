@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatTitleSpacing } from '../src/utils/textFormatting';
+import { formatTitleSpacing, formatBookRef, normalizeKtLabel } from '../src/utils/textFormatting';
 
 describe('formatTitleSpacing helper', () => {
   it('normalizes irregular spacing around em-dashes and en-dashes', () => {
@@ -38,5 +38,22 @@ describe('formatTitleSpacing helper', () => {
 
   it('collapses multiple whitespace characters and trims', () => {
     expect(formatTitleSpacing('   Mochila   0/1   (Programación   Dinámica)   ')).toBe('Mochila 0/1 (Programación Dinámica)');
+  });
+});
+
+describe('formatBookRef & normalizeKtLabel', () => {
+  it('formats KT and CLRS references strictly without CH or Cap. abbreviations', () => {
+    expect(formatBookRef('KT', '5.2')).toBe('KT 5.2');
+    expect(formatBookRef('KT', 'Ch 5.2')).toBe('KT 5.2');
+    expect(formatBookRef('KT', 'Cap. 6.4')).toBe('KT 6.4');
+    expect(formatBookRef('CLRS', 'Ch 16.2')).toBe('CLRS 16.2');
+  });
+
+  it('normalizes legacy KT strings to canonical KT X.Y format', () => {
+    expect(normalizeKtLabel('KT Ch 5.1')).toBe('KT 5.1');
+    expect(normalizeKtLabel('KT CH 6.1')).toBe('KT 6.1');
+    expect(normalizeKtLabel('KT Cap. 7.4')).toBe('KT 7.4');
+    expect(normalizeKtLabel('K&T 8.1')).toBe('KT 8.1');
+    expect(normalizeKtLabel('CLRS Ch 16')).toBe('CLRS 16');
   });
 });

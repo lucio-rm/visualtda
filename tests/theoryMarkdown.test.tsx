@@ -1,8 +1,14 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, beforeEach } from 'vitest';
+import fs from 'node:fs';
+import path from 'node:path';
 import { createRoot } from 'react-dom/client';
 import { act } from 'react';
 import { TheoryMarkdown, formatMathText } from '../src/components/common/TheoryMarkdown';
+import { ENGLISH_THEORY_OVERRIDES, translateSpanishTheoryToEnglish } from '../src/engine/content/englishTheoryContent';
+import { getExerciseInsight } from '../src/engine/exerciseContextInsights';
+import { registry } from '../src/engine/registry';
+import { formatMathFormula } from '../src/utils/mathTypography';
 
 // @ts-expect-error React act environment declaration for happy-dom
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
@@ -159,6 +165,83 @@ $$
       expect(blockEquation).not.toBeNull();
       expect(blockEquation?.textContent).toContain('OPT(j) = max(OPT(j-1), vⱼ + OPT(p(j)))');
       expect(blockEquation?.textContent).not.toContain('\\text');
+    });
+  });
+
+  describe('Zero raw LaTeX leaks across all 37 exercises (ES & EN)', () => {
+    it('handles nested fractions, advanced LaTeX operators, and complex sub/superscripts', () => {
+      expect(formatMathText('\\frac{\\delta}{\\sqrt{2}} < \\delta')).toBe('(δ / √(2)) < δ');
+      expect(formatMathText('\\frac{W - W_{\\text{acumulado}}}{w_k}')).toBe('(W - W_acumulado / wₖ)');
+      expect(formatMathText('\\Pr[X = 1] \\pm \\varepsilon \\ll \\nabla f')).toContain('Pr[X = 1]');
+      expect(formatMathText('\\Pr[X = 1] \\pm \\varepsilon \\ll \\nabla f')).toContain('±');
+      expect(formatMathText('\\Pr[X = 1] \\pm \\varepsilon \\ll \\nabla f')).toContain('ε');
+      expect(formatMathText('\\Pr[X = 1] \\pm \\varepsilon \\ll \\nabla f')).toContain('≪');
+      expect(formatMathText('\\Pr[X = 1] \\pm \\varepsilon \\ll \\nabla f')).toContain('∇');
+      expect(formatMathText('n^{\\log_2 3} \\approx n^{1.585}')).toBe('n^(log₂ 3) ≈ n^(1.585)');
+      expect(formatMathText('\\min_{\\{c \\in C : c \\le v\\}}')).not.toContain('_{');
+      expect(formatMathText('\\underbrace{2n}_{\\text{lineal}}')).toBe('2n [lineal]');
+      expect(formatMathText('x^* \\in C^*')).toBe('x* ∈ C*');
+    });
+
+    it('renders single-asterisk markdown italics cleanly as <em> elements', async () => {
+      const root = createRoot(container);
+      await act(async () => {
+        root.render(<TheoryMarkdown content={'*Demostración*: $x^* \\in S$ cumple la cota.'} />);
+      });
+      const em = container.querySelector('em.theory-em');
+      expect(em?.textContent).toBe('Demostración');
+      expect(container.textContent).toContain('x* ∈ S');
+      expect(container.textContent).not.toContain('*Demostración*');
+    });
+
+    it('renders every math block across all 37 exercises with zero leaked LaTeX commands or sub/sup braces', () => {
+      const exercises = registry.getExercises();
+      expect(exercises.length).toBe(37);
+
+      const failures: string[] = [];
+
+      const checkMarkdown = (sourceLabel: string, md: string) => {
+        const matches = md.match(/\$\$[\s\S]*?\$\$|\$[^$\n]+\$/g) || [];
+        for (const token of matches) {
+          const inner = token.startsWith('$$') ? token.slice(2, -2).trim() : token.slice(1, -1).trim();
+          const out = formatMathText(inner);
+          // Allow set-difference backslash " \ " from \setminus, reject any LaTeX command or raw ^{ / _{
+          const withoutSetMinus = out.replace(/ \\ /g, ' ');
+          if (/\\(?:[a-zA-Z]+|%|_{1})/.test(withoutSetMinus) || /[_^]\{/.test(out)) {
+            failures.push(`${sourceLabel}: ${inner.replace(/\n/g, ' ')} => ${out.replace(/\n/g, ' ')}`);
+          }
+        }
+      };
+
+      const exerciseDirs = fs.readdirSync(path.resolve('exercises')).sort();
+      expect(exerciseDirs.length).toBe(37);
+
+      for (const dir of exerciseDirs) {
+        const theoryPath = path.resolve('exercises', dir, 'theory.md');
+        const esMd = fs.readFileSync(theoryPath, 'utf-8');
+        checkMarkdown(`${dir} (es)`, esMd);
+        const enMd = ENGLISH_THEORY_OVERRIDES[dir] || translateSpanishTheoryToEnglish(esMd);
+        checkMarkdown(`${dir} (en)`, enMd);
+      }
+
+      for (const [id, enOverride] of Object.entries(ENGLISH_THEORY_OVERRIDES)) {
+        checkMarkdown(`override:${id} (en)`, enOverride);
+      }
+
+      for (const ex of exercises) {
+        const insight = getExerciseInsight(ex.id, ex.categoryId);
+        for (const field of ['formalInput', 'formalOutput'] as const) {
+          for (const lang of ['es', 'en'] as const) {
+            const raw = insight[field][lang];
+            const out = formatMathFormula(raw);
+            if (/\\(?:[a-zA-Z]+|%|_{1})/.test(out) || /[_^]\{/.test(out)) {
+              failures.push(`insight:${ex.id}:${field}:${lang}: ${raw} => ${out}`);
+            }
+          }
+        }
+      }
+
+      expect(failures, `Leaked LaTeX expressions:\n${failures.join('\n')}`).toEqual([]);
     });
   });
 });

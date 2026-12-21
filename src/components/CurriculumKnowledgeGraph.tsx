@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ExerciseMetadata } from '../types';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useStudentProgress } from '../context/StudentProgressContext';
+import { formatBookRef } from '../utils/textFormatting';
 import './CurriculumKnowledgeGraph.css';
 
 interface KnowledgeNode {
@@ -11,7 +12,7 @@ interface KnowledgeNode {
   technique: string;
   x: number;
   y: number;
-  ktChapter: string;
+  bookRef: { book: 'KT' | 'CLRS'; section: string };
 }
 
 interface KnowledgeEdge {
@@ -31,7 +32,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Divide & Conquer',
     x: 80,
     y: 110,
-    ktChapter: 'KT Ch 5.1'
+    bookRef: { book: 'KT', section: '5.1' }
   },
   {
     id: 'inversion-counting-dyc',
@@ -40,7 +41,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Divide & Conquer',
     x: 80,
     y: 240,
-    ktChapter: 'KT Ch 5.3'
+    bookRef: { book: 'KT', section: '5.3' }
   },
   {
     id: 'closest-pair-dyc',
@@ -49,7 +50,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Divide & Conquer',
     x: 80,
     y: 370,
-    ktChapter: 'KT Ch 5.4'
+    bookRef: { book: 'KT', section: '5.4' }
   },
 
   // Greedy cluster (Center-Left)
@@ -60,7 +61,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Greedy',
     x: 320,
     y: 90,
-    ktChapter: 'KT Ch 4.1'
+    bookRef: { book: 'KT', section: '4.1' }
   },
   {
     id: 'knapsack-greedy',
@@ -69,7 +70,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Greedy',
     x: 320,
     y: 220,
-    ktChapter: 'CLRS Ch 16'
+    bookRef: { book: 'CLRS', section: '16.2' }
   },
   {
     id: 'road-antennas-greedy',
@@ -78,7 +79,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Greedy',
     x: 320,
     y: 350,
-    ktChapter: 'KT Ch 4.2'
+    bookRef: { book: 'KT', section: '4.2' }
   },
 
   // Dynamic Programming cluster (Center-Right)
@@ -89,7 +90,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Dynamic Programming',
     x: 580,
     y: 90,
-    ktChapter: 'KT Ch 6.1'
+    bookRef: { book: 'KT', section: '6.1' }
   },
   {
     id: 'knapsack-dp',
@@ -98,7 +99,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Dynamic Programming',
     x: 580,
     y: 220,
-    ktChapter: 'KT Ch 6.4'
+    bookRef: { book: 'KT', section: '6.4' }
   },
   {
     id: 'juan-el-vago',
@@ -107,7 +108,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Dynamic Programming',
     x: 580,
     y: 350,
-    ktChapter: 'KT Ch 6.2'
+    bookRef: { book: 'KT', section: '6.2' }
   },
 
   // Network Flow & Reductions (Right)
@@ -118,7 +119,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Network Flow',
     x: 820,
     y: 110,
-    ktChapter: 'KT Ch 7.1'
+    bookRef: { book: 'KT', section: '7.1' }
   },
   {
     id: 'linear-programming-formulation',
@@ -127,7 +128,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Linear Programming',
     x: 820,
     y: 240,
-    ktChapter: 'KT Cap. 7 / PL'
+    bookRef: { book: 'KT', section: '7.4' }
   },
   {
     id: 'vertex-cover-reduction',
@@ -136,7 +137,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'NP Reductions',
     x: 820,
     y: 370,
-    ktChapter: 'KT Ch 8.2'
+    bookRef: { book: 'KT', section: '8.2' }
   },
   {
     id: 'vertex-cover-approx',
@@ -145,7 +146,7 @@ const KNOWLEDGE_NODES: KnowledgeNode[] = [
     technique: 'Approximation',
     x: 820,
     y: 490,
-    ktChapter: 'KT Ch 11.1'
+    bookRef: { book: 'KT', section: '11.1' }
   }
 ];
 
@@ -256,7 +257,7 @@ export const CurriculumKnowledgeGraph: React.FC<CurriculumKnowledgeGraphProps> =
             <span className="ckg-paradigm-pill">
               {isEs ? 'Mapa de Reducciones y Técnicas' : 'Reductions & Techniques Skill Tree'}
             </span>
-            <span className="ckg-book-reference">{isEs ? 'Capítulos 4 – 11' : 'Chapters 4 – 11'}</span>
+            <span className="ckg-book-reference">KT 4 – 11</span>
           </div>
           <h3 className="ckg-title">
             {isEs
@@ -299,7 +300,7 @@ export const CurriculumKnowledgeGraph: React.FC<CurriculumKnowledgeGraphProps> =
               return (
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
                   <div>
-                    <strong>{node.label[language]}</strong> — <span style={{ color: 'var(--text-muted)' }}>{node.ktChapter} ({node.technique})</span>
+                    <strong>{node.label[language]}</strong> — <span style={{ color: 'var(--text-muted)' }}>{formatBookRef(node.bookRef.book, node.bookRef.section)} ({node.technique})</span>
                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.2rem' }}>
                       {ex ? (isEs ? 'Clic para abrir el laboratorio interactivo' : 'Click to launch interactive exercise') : ''}
                     </div>
@@ -323,7 +324,7 @@ export const CurriculumKnowledgeGraph: React.FC<CurriculumKnowledgeGraphProps> =
       {/* SVG Interactive Canvas */}
       <div className="ckg-canvas-wrapper">
         <svg
-          viewBox="0 0 960 560"
+          viewBox="-18 0 978 560"
           className="ckg-svg-diagram"
           role="img"
           aria-label={isEs ? 'Grafo interactivo de reducciones y paradigmas' : 'Interactive reductions and paradigms graph'}
@@ -435,7 +436,7 @@ export const CurriculumKnowledgeGraph: React.FC<CurriculumKnowledgeGraphProps> =
                   y={ry}
                   width={width}
                   height={height}
-                  rx="8"
+                  rx="3"
                   className="ckg-node-box"
                 />
                 <text
@@ -450,7 +451,7 @@ export const CurriculumKnowledgeGraph: React.FC<CurriculumKnowledgeGraphProps> =
                   y={ry + 36}
                   className="ckg-node-sub"
                 >
-                  {node.ktChapter}
+                  {formatBookRef(node.bookRef.book, node.bookRef.section)}
                 </text>
                 {completed ? (
                   <circle cx={rx + width - 14} cy={ry + 14} r="6" className="ckg-node-check-dot" />

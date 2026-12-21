@@ -3,7 +3,7 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { act } from 'react';
 import { createRoot, Root } from 'react-dom/client';
 import { Footer } from '../src/components/Footer';
-import { FeedbackModal } from '../src/components/FeedbackModal';
+import { FeedbackModal, normalizeFormSubmitEndpoint } from '../src/components/FeedbackModal';
 import { RoadAntennasPlayground } from '../src/components/visualizers/RoadAntennasPlayground';
 import { LanguageProvider } from '../src/i18n/LanguageContext';
 
@@ -515,6 +515,22 @@ describe('Footer, FeedbackModal Privacy & Road Antennas Baseline', () => {
       expect(container.textContent).toContain('Network connection failed');
       expect(container.textContent).toContain('Retry Sending');
       expect(msgInput.value).toBe('Testing offline network behavior');
+    });
+
+    it('normalizes opaque FormSubmit hash and full FormSubmit URLs while rejecting raw emails or foreign hosts', () => {
+      expect(normalizeFormSubmitEndpoint('a1b2c3d4e5f6')).toBe(
+        'https://formsubmit.co/ajax/a1b2c3d4e5f6'
+      );
+      expect(normalizeFormSubmitEndpoint('https://formsubmit.co/a1b2c3d4e5f6')).toBe(
+        'https://formsubmit.co/ajax/a1b2c3d4e5f6'
+      );
+      expect(normalizeFormSubmitEndpoint('https://formsubmit.co/ajax/a1b2c3d4e5f6/')).toBe(
+        'https://formsubmit.co/ajax/a1b2c3d4e5f6'
+      );
+      expect(normalizeFormSubmitEndpoint('user@example.com')).toBeNull();
+      expect(normalizeFormSubmitEndpoint('https://formsubmit.co/user@example.com')).toBeNull();
+      expect(normalizeFormSubmitEndpoint('https://evil.example/ajax/a1b2c3')).toBeNull();
+      expect(normalizeFormSubmitEndpoint('   ')).toBeNull();
     });
   });
 

@@ -503,15 +503,14 @@ export const KnightsTourPlayground: React.FC = () => {
 
                   {/* Best move gold indicator badge - visible only for instructors or mastered */}
                   {isBest && canSeeHeuristic && (
-                    <text
-                      x={x + 6}
-                      y={y + 14}
-                      fill="var(--warning)"
-                      fontSize="14px"
-                      fontWeight="900"
-                    >
-                      ★
-                    </text>
+                    <g transform={`translate(${x + 5}, ${y + 5})`} aria-hidden="true">
+                      <polygon
+                        points="6,0.5 7.7,4 11.5,4.5 8.7,7.2 9.4,11 6,9.2 2.6,11 3.3,7.2 0.5,4.5 4.3,4"
+                        fill="var(--warning-solid, var(--warning))"
+                        stroke="var(--warning-contrast, #281600)"
+                        strokeWidth="0.6"
+                      />
+                    </g>
                   )}
                 </g>
               );

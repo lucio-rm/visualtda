@@ -5,6 +5,7 @@ import { generateNQueensTrace, NQueensStepData } from '../../engine/algorithms/n
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { NQueensBoard } from './NQueensBoard';
 import './NQueensVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 export interface NQueensVisualizerProps {
   initialN?: number;
@@ -137,7 +138,7 @@ export const NQueensVisualizer: React.FC<NQueensVisualizerProps> = ({ initialN =
               title={language === 'es' ? 'Reiniciar (r)' : 'Reset (r)'}
               aria-label={language === 'es' ? 'Reiniciar ejecución' : 'Reset execution'}
             >
-              ↺
+              <ResetIcon />
             </button>
             <button
               type="button"
@@ -147,7 +148,7 @@ export const NQueensVisualizer: React.FC<NQueensVisualizerProps> = ({ initialN =
               title={language === 'es' ? 'Paso anterior (←)' : 'Step backward (←)'}
               aria-label={language === 'es' ? 'Paso anterior' : 'Step backward'}
             >
-              ←
+              <StepBackIcon />
             </button>
             <button
               type="button"
@@ -156,7 +157,7 @@ export const NQueensVisualizer: React.FC<NQueensVisualizerProps> = ({ initialN =
               title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
               aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
             >
-              {isPlaying ? '❚❚' : '▶'}
+              <PlayPauseIcon isPlaying={isPlaying} />
             </button>
             <button
               type="button"
@@ -166,7 +167,7 @@ export const NQueensVisualizer: React.FC<NQueensVisualizerProps> = ({ initialN =
               title={language === 'es' ? 'Paso siguiente (→)' : 'Next step (→)'}
               aria-label={language === 'es' ? 'Paso siguiente' : 'Next step'}
             >
-              →
+              <StepForwardIcon />
             </button>
           </div>
 

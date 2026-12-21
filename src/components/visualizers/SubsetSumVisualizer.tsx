@@ -4,6 +4,7 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { generateSubsetSumTrace, SubsetSumStepData } from '../../engine/algorithms/subsetSumTrace';
 import './SubsetSumVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 interface SubsetSumVisualizerProps {
   initialNumbers?: number[];
@@ -236,16 +237,16 @@ export const SubsetSumVisualizer: React.FC<SubsetSumVisualizerProps> = ({
           title={language === 'es' ? 'Paso anterior (←)' : 'Previous step (←)'}
           aria-label={language === 'es' ? 'Paso anterior' : 'Previous step'}
         >
-          ←
+          <StepBackIcon />
         </button>
         <button
           type="button"
-          className="btn-control btn-play"
+          className={`btn-control btn-play ${isPlaying ? 'is-playing' : ''}`}
           onClick={isPlaying ? pause : play}
           title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
           aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
         >
-          {isPlaying ? '❚❚' : '▶'}
+          <PlayPauseIcon isPlaying={isPlaying} />
         </button>
         <button
           type="button"
@@ -255,7 +256,7 @@ export const SubsetSumVisualizer: React.FC<SubsetSumVisualizerProps> = ({
           title={language === 'es' ? 'Paso siguiente (→)' : 'Next step (→)'}
           aria-label={language === 'es' ? 'Paso siguiente' : 'Next step'}
         >
-          →
+          <StepForwardIcon />
         </button>
         <button
           type="button"
@@ -264,7 +265,7 @@ export const SubsetSumVisualizer: React.FC<SubsetSumVisualizerProps> = ({
           title={language === 'es' ? 'Reiniciar (r)' : 'Reset (r)'}
           aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
         >
-          ↺
+          <ResetIcon />
         </button>
 
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>

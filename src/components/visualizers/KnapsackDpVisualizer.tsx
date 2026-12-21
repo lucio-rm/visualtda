@@ -11,6 +11,7 @@ import { KnapsackVisualBag } from './KnapsackVisualBag';
 import { TraceScrubber } from '../TraceScrubber';
 import { InvariantInspectorCallout } from '../InvariantInspectorCallout';
 import './KnapsackDpVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 const PRESETS = [
   {
@@ -312,7 +313,7 @@ export const KnapsackDpVisualizer: React.FC = () => {
             aria-label={language === 'es' ? 'Reiniciar (R)' : 'Reset (R)'}
             title={language === 'es' ? 'Reiniciar (tecla R)' : 'Reset (key R)'}
           >
-            ↺
+            <ResetIcon />
           </button>
           <button
             type="button"
@@ -322,16 +323,16 @@ export const KnapsackDpVisualizer: React.FC = () => {
             aria-label={language === 'es' ? 'Paso anterior (Flecha Izquierda)' : 'Previous step (Left Arrow)'}
             title={language === 'es' ? 'Paso anterior (←)' : 'Previous step (←)'}
           >
-            ←
+            <StepBackIcon />
           </button>
           <button
             type="button"
-            className="btn-ctrl btn-play-pause"
+            className={`btn-ctrl btn-play-pause ${isPlaying ? 'is-playing' : ''}`}
             onClick={togglePlay}
             aria-label={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
             title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
           >
-            {isPlaying ? '❚❚' : '▶'}
+            <PlayPauseIcon isPlaying={isPlaying} />
           </button>
           <button
             type="button"
@@ -341,7 +342,7 @@ export const KnapsackDpVisualizer: React.FC = () => {
             aria-label={language === 'es' ? 'Paso siguiente (Flecha Derecha)' : 'Next step (Right Arrow)'}
             title={language === 'es' ? 'Paso siguiente (→)' : 'Next step (→)'}
           >
-            →
+            <StepForwardIcon />
           </button>
         </div>
 
@@ -371,8 +372,8 @@ export const KnapsackDpVisualizer: React.FC = () => {
 
       <InvariantInspectorCallout
         title={{
-          es: 'Invariante de la Matriz DP de Mochila (KT Ch 6.4)',
-          en: 'Knapsack DP Matrix Invariant (KT Ch 6.4)'
+          es: 'Invariante de la Matriz DP de Mochila (KT 6.4)',
+          en: 'Knapsack DP Matrix Invariant (KT 6.4)'
         }}
         invariantFormula="M[i, w] = \max(M[i-1, w], v_i + M[i-1, w - w_i])"
         explanation={{

@@ -508,7 +508,7 @@ The goal is to find a binary tree $T$ that **minimizes $B(T)$**.
 
 ## 4. Correctness Proof (Exchange Argument & Induction)
 
-### Lemma 1 (Greedy-Choice Property — CLRS 16.3 / K&T 4.8)
+### Lemma 1 (Greedy-Choice Property — CLRS 16.3 / KT 4.8)
 *Let $x$ and $y$ be the two symbols with lowest frequencies in $C$. There exists an optimal prefix code for $C$ in which $x$ and $y$ are siblings at maximum depth.*
 
 **Proof**:

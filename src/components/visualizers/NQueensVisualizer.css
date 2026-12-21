@@ -201,16 +201,16 @@ g[role='button']:focus-visible rect {
 
 /* Queen Glyphs */
 .queen-bg-circle {
-  fill: var(--accent);
+  fill: var(--accent-solid, var(--accent));
   transition: all 0.15s ease;
 }
 
 .queen-bg-circle.solution-circle {
-  fill: var(--success);
+  fill: var(--success-solid, var(--success));
 }
 
 .queen-bg-circle.conflict-circle {
-  fill: var(--error);
+  fill: var(--error-solid, var(--error));
 }
 
 .candidate-bg-circle {
@@ -225,16 +225,12 @@ g[role='button']:focus-visible rect {
   stroke: var(--error);
 }
 
-.queen-icon {
-  font-size: 26px;
-  fill: #ffffff;
-  user-select: none;
-  font-weight: bold;
+.queen-vector {
+  pointer-events: none;
 }
 
-.candidate-icon {
-  fill: #ffffff;
-  opacity: 0.9;
+.queen-vector-candidate {
+  opacity: 0.94;
 }
 
 /* Conflict Ray Line */
@@ -321,8 +317,9 @@ g[role='button']:focus-visible rect {
 }
 
 .ctrl-btn.play-btn.is-playing {
-  background-color: var(--warning);
-  border-color: var(--warning);
+  background-color: var(--warning-solid);
+  border-color: var(--warning-solid);
+  color: var(--warning-contrast);
 }
 
 .speed-group {
@@ -490,18 +487,18 @@ g[role='button']:focus-visible rect {
 }
 
 .growth-table tbody tr:hover {
-  background-color: rgba(99, 102, 241, 0.05);
+  background-color: var(--surface-hover);
 }
 
 .growth-table tr.active-n-row {
-  background-color: rgba(99, 102, 241, 0.12);
+  background-color: var(--accent-subtle);
   font-weight: 600;
 }
 
 .badge-solutions {
   display: inline-block;
   padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-full, 9999px);
+  border-radius: var(--radius-sm);
   background-color: var(--state-solution-bg);
   color: var(--success);
   font-weight: 700;
@@ -510,8 +507,8 @@ g[role='button']:focus-visible rect {
 .badge-reduction {
   display: inline-block;
   padding: 0.2rem 0.5rem;
-  border-radius: var(--radius-full, 9999px);
-  background-color: rgba(99, 102, 241, 0.15);
+  border-radius: var(--radius-sm);
+  background-color: var(--accent-subtle);
   color: var(--accent);
   font-weight: 700;
 }

@@ -70,8 +70,8 @@ export const InstructorAuthModal: React.FC = () => {
             }}
           >
             {language === 'es'
-              ? 'Este modo habilita la inspección rápida de trazas, pseudocódigo y soluciones de referencia durante demostraciones o correcciones en esta pestaña. Al cerrar la pestaña se desactiva automáticamente y no afecta tu progreso guardado.'
-              : 'This presentation mode unlocks traces, pseudocode, and reference solutions for classroom demos during the current browser tab session. It clears automatically when the tab closes and leaves saved student progress intact.'}
+              ? 'Modo de presentación de cátedra para esta pestaña: habilita el acceso inmediato a trazas, pseudocódigo y soluciones de referencia durante clases o demostraciones. No requiere credenciales ni persiste al cerrar la pestaña, evitando quedar activo en equipos compartidos y preservando el progreso guardado.'
+              : 'Classroom presentation mode for this tab: unlocks immediate access to traces, pseudocode, and reference solutions during lectures or demos. Requires no credentials and clears automatically when the tab closes, keeping shared lab machines clean and saved progress intact.'}
           </div>
 
           <div className="modal-actions">

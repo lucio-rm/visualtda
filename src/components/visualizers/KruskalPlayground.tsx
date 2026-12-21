@@ -325,8 +325,15 @@ export const KruskalPlayground: React.FC = () => {
             className="btn-tool"
             onClick={handleResetLayout}
             title={language === 'es' ? 'Reiniciar posiciones' : 'Reset positions'}
+            aria-label={language === 'es' ? 'Reiniciar posiciones' : 'Reset positions'}
+            style={{ display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }}
           >
-            ⤢
+            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <polyline points="12 3 17 3 17 8" />
+              <polyline points="8 17 3 17 3 12" />
+              <line x1="17" y1="3" x2="11" y2="9" />
+              <line x1="3" y1="17" x2="9" y2="11" />
+            </svg>
           </button>
         </div>
       </div>

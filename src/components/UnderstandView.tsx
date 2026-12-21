@@ -496,6 +496,10 @@ export const UnderstandView: React.FC<UnderstandViewProps> = ({
           <div className="complexity-dashboard-grid">
             <div className="complexity-metric-card complexity-item">
               <div className="metric-header">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="metric-header-icon" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9" />
+                  <polyline points="12 7 12 12 15.5 14" />
+                </svg>
                 <span className="metric-label">{t(dict.understandTimeComplexity)}</span>
               </div>
               <div className="metric-value-box">
@@ -505,6 +509,11 @@ export const UnderstandView: React.FC<UnderstandViewProps> = ({
 
             <div className="complexity-metric-card complexity-item">
               <div className="metric-header">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="metric-header-icon" aria-hidden="true">
+                  <polygon points="12 3 3 8 12 13 21 8 12 3" />
+                  <polyline points="3 13 12 18 21 13" />
+                  <polyline points="3 17.5 12 22 21 17.5" />
+                </svg>
                 <span className="metric-label">{t(dict.understandSpaceComplexity)}</span>
               </div>
               <div className="metric-value-box">
@@ -514,6 +523,13 @@ export const UnderstandView: React.FC<UnderstandViewProps> = ({
 
             <div className="complexity-metric-card">
               <div className="metric-header">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="metric-header-icon" aria-hidden="true">
+                  <circle cx="6" cy="6" r="3" />
+                  <circle cx="18" cy="6" r="3" />
+                  <circle cx="12" cy="18" r="3" />
+                  <line x1="8.5" y1="7.5" x2="10.5" y2="15.5" />
+                  <line x1="15.5" y1="7.5" x2="13.5" y2="15.5" />
+                </svg>
                 <span className="metric-label">{language === 'es' ? 'Paradigma' : 'Paradigm'}</span>
               </div>
               <div className="metric-value-box">
@@ -523,6 +539,10 @@ export const UnderstandView: React.FC<UnderstandViewProps> = ({
 
             <div className="complexity-metric-card">
               <div className="metric-header">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="metric-header-icon" aria-hidden="true">
+                  <path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" />
+                  <polyline points="9 12 11.2 14.2 15.5 9.8" />
+                </svg>
                 <span className="metric-label">{language === 'es' ? 'Garantía' : 'Guarantee'}</span>
               </div>
               <div className="metric-value-box">

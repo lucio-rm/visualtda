@@ -8,6 +8,7 @@ import {
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './PeakFindingVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 export const PeakFindingVisualizer: React.FC = () => {
   const { language } = useLanguage();
@@ -138,7 +139,13 @@ export const PeakFindingVisualizer: React.FC = () => {
               <span className="eval-label">A[m - 1] (Izq)</span>
               <span className="eval-value">{leftVal ?? '∅'}</span>
               {leftVal !== null && leftVal > array[mid] && (
-                <span className="arrow-badge">⇦ {language === 'es' ? 'Sube' : 'Uphill'}</span>
+                <span className="arrow-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="16" y1="10" x2="4.5" y2="10" />
+                    <polyline points="9.5 5 4.5 10 9.5 15" />
+                  </svg>
+                  <span>{language === 'es' ? 'Sube' : 'Uphill'}</span>
+                </span>
               )}
             </div>
 
@@ -154,7 +161,13 @@ export const PeakFindingVisualizer: React.FC = () => {
               <span className="eval-label">A[m + 1] (Der)</span>
               <span className="eval-value">{rightVal ?? '∅'}</span>
               {rightVal !== null && rightVal > array[mid] && (
-                <span className="arrow-badge">{language === 'es' ? 'Sube' : 'Uphill'} ⇨</span>
+                <span className="arrow-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span>{language === 'es' ? 'Sube' : 'Uphill'}</span>
+                  <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="4" y1="10" x2="15.5" y2="10" />
+                    <polyline points="10.5 5 15.5 10 10.5 15" />
+                  </svg>
+                </span>
               )}
             </div>
           </div>
@@ -184,7 +197,7 @@ export const PeakFindingVisualizer: React.FC = () => {
           title={language === 'es' ? 'Reiniciar (r)' : 'Reset (r)'}
           aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
         >
-          ↺
+          <ResetIcon />
         </button>
         <button
           className="btn-control"
@@ -193,15 +206,15 @@ export const PeakFindingVisualizer: React.FC = () => {
           title={language === 'es' ? 'Paso anterior (←)' : 'Step backward (←)'}
           aria-label={language === 'es' ? 'Paso anterior' : 'Step backward'}
         >
-          ←
+          <StepBackIcon />
         </button>
         <button
-          className="btn-control btn-play"
+          className={`btn-control btn-play ${isPlaying ? 'is-playing' : ''}`}
           onClick={togglePlay}
           title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
           aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
         >
-          {isPlaying ? '❚❚' : '▶'}
+          <PlayPauseIcon isPlaying={isPlaying} />
         </button>
         <button
           className="btn-control"
@@ -210,7 +223,7 @@ export const PeakFindingVisualizer: React.FC = () => {
           title={language === 'es' ? 'Paso siguiente (→)' : 'Step forward (→)'}
           aria-label={language === 'es' ? 'Paso siguiente' : 'Step forward'}
         >
-          →
+          <StepForwardIcon />
         </button>
 
         <div className="timeline-slider-wrapper">

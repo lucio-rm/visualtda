@@ -9,6 +9,7 @@ import { compute1DLabelLevels } from '../../utils/staggerLayout';
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './MinimizeLatenessVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 export const MinimizeLatenessVisualizer: React.FC = () => {
   const { language } = useLanguage();
@@ -293,7 +294,7 @@ export const MinimizeLatenessVisualizer: React.FC = () => {
             onClick={reset}
             aria-label={language === 'es' ? 'Reiniciar visualización' : 'Reset visualization'}
           >
-            ↺
+            <ResetIcon />
           </button>
           <button
             type="button"
@@ -302,15 +303,15 @@ export const MinimizeLatenessVisualizer: React.FC = () => {
             disabled={currentStepIndex <= 0}
             aria-label={language === 'es' ? 'Paso anterior' : 'Previous step'}
           >
-            ←
+            <StepBackIcon />
           </button>
           <button
             type="button"
-            className="btn-control btn-play"
+            className={`btn-control btn-play ${isPlaying ? 'is-playing' : ''}`}
             onClick={togglePlay}
             aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
           >
-            {isPlaying ? '❚❚' : '▶'}
+            <PlayPauseIcon isPlaying={isPlaying} />
           </button>
           <button
             type="button"
@@ -319,7 +320,7 @@ export const MinimizeLatenessVisualizer: React.FC = () => {
             disabled={currentStepIndex >= totalSteps - 1}
             aria-label={language === 'es' ? 'Siguiente paso' : 'Next step'}
           >
-            →
+            <StepForwardIcon />
           </button>
         </div>
 

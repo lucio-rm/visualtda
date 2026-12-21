@@ -814,19 +814,47 @@ select option,
 .difficulty-meter {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
-.difficulty-segment {
-  display: inline-block;
-  width: 10px;
-  height: 5px;
-  border-radius: 1px;
-  background-color: var(--border);
+.star-icon {
+  display: block;
+  flex-shrink: 0;
 }
 
-.difficulty-segment.filled {
-  background-color: var(--accent);
+.star-icon.filled {
+  color: var(--accent);
+}
+
+.star-icon.empty {
+  color: var(--border-strong);
+  opacity: 0.55;
+}
+
+.badge-completed,
+.badge-passed,
+.quick-switcher-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.badge-check-icon,
+.btn-icon-svg,
+.metric-header-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.metric-header-icon {
+  color: var(--accent);
+}
+
+.btn-toggle-layout,
+.btn-toggle-narrative {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .difficulty-numeric {
@@ -2601,6 +2629,9 @@ select option,
 .btn-ctrl.btn-play-pause,
 .timeline-btn.play-btn,
 .ctrl-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background-color: var(--accent-solid, var(--accent));
   color: var(--accent-contrast);
   border-color: var(--accent-solid, var(--accent));
@@ -2622,11 +2653,25 @@ select option,
 .ctrl-btn.play-btn.is-playing,
 .btn-control.btn-play.is-playing,
 .btn-ctrl.btn-play.is-playing,
+.btn-ctrl.btn-play-pause.is-playing,
+.btn-play-pause.is-playing,
 .timeline-btn.play-btn.is-playing,
 .ctrl-play-btn.is-playing {
-  background-color: var(--warning);
-  border-color: var(--warning);
-  color: #1e293b;
+  background-color: var(--warning-solid);
+  border-color: var(--warning-solid);
+  color: var(--warning-contrast);
+}
+
+.ctrl-btn.play-btn.is-playing:hover:not(:disabled),
+.btn-control.btn-play.is-playing:hover:not(:disabled),
+.btn-ctrl.btn-play.is-playing:hover:not(:disabled),
+.btn-ctrl.btn-play-pause.is-playing:hover:not(:disabled),
+.btn-play-pause.is-playing:hover:not(:disabled),
+.timeline-btn.play-btn.is-playing:hover:not(:disabled),
+.ctrl-play-btn.is-playing:hover:not(:disabled) {
+  background-color: var(--amber-10, var(--warning-solid));
+  border-color: var(--amber-10, var(--warning-solid));
+  color: var(--warning-contrast);
 }
 
 .speed-group,

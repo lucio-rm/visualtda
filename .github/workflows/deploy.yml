@@ -54,7 +54,7 @@ jobs:
       - name: Build Production Bundle for GitHub Pages
         env:
           VITE_BASE_PATH: /visualtda/
-          VITE_FORMSUBMIT_HASH: ${{ vars.VITE_FORMSUBMIT_HASH }}
+          VITE_FORMSUBMIT_HASH: ${{ vars.VITE_FORMSUBMIT_HASH || secrets.VITE_FORMSUBMIT_HASH }}
         run: npm run build
 
       - name: Verify GitHub Pages Subpath Assets and 404 Fallback

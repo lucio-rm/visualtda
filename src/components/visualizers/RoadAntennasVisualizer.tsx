@@ -5,6 +5,7 @@ import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { generateRoadAntennasTrace, RoadAntennasTraceStep } from '../../engine/algorithms/roadAntennasTrace';
 import { compute1DLabelLevels } from '../../utils/staggerLayout';
 import './RoadAntennasVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 interface RoadAntennasVisualizerProps {
   initialHouses?: number[];
@@ -362,7 +363,7 @@ export const RoadAntennasVisualizer: React.FC<RoadAntennasVisualizerProps> = ({
           title={language === 'es' ? 'Paso anterior (←)' : 'Previous step (←)'}
           aria-label={language === 'es' ? 'Paso anterior' : 'Previous step'}
         >
-          ←
+          <StepBackIcon />
         </button>
         <button
           type="button"
@@ -371,7 +372,7 @@ export const RoadAntennasVisualizer: React.FC<RoadAntennasVisualizerProps> = ({
           title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
           aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
         >
-          {isPlaying ? '❚❚' : '▶'}
+          <PlayPauseIcon isPlaying={isPlaying} />
         </button>
         <button
           type="button"
@@ -381,7 +382,7 @@ export const RoadAntennasVisualizer: React.FC<RoadAntennasVisualizerProps> = ({
           title={language === 'es' ? 'Paso siguiente (→)' : 'Next step (→)'}
           aria-label={language === 'es' ? 'Paso siguiente' : 'Next step'}
         >
-          →
+          <StepForwardIcon />
         </button>
         <button
           type="button"
@@ -390,7 +391,7 @@ export const RoadAntennasVisualizer: React.FC<RoadAntennasVisualizerProps> = ({
           title={language === 'es' ? 'Reiniciar (r)' : 'Reset (r)'}
           aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
         >
-          ↺
+          <ResetIcon />
         </button>
 
         <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: '8px' }}>
