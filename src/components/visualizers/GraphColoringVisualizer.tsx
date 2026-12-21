@@ -10,6 +10,7 @@ import {
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './GraphColoringVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 export const GraphColoringVisualizer: React.FC = () => {
   const { language } = useLanguage();
@@ -205,7 +206,7 @@ export const GraphColoringVisualizer: React.FC = () => {
             title={language === 'es' ? 'Reiniciar traza (r)' : 'Reset trace (r)'}
             aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
           >
-            ↺
+            <ResetIcon />
           </button>
           <button
             className="ctrl-btn"
@@ -214,15 +215,15 @@ export const GraphColoringVisualizer: React.FC = () => {
             title={language === 'es' ? 'Paso anterior (←)' : 'Step back (←)'}
             aria-label={language === 'es' ? 'Paso anterior' : 'Previous step'}
           >
-            ←
+            <StepBackIcon />
           </button>
           <button
-            className="ctrl-btn ctrl-play-btn"
+            className={`ctrl-btn ctrl-play-btn ${isPlaying ? 'is-playing' : ''}`}
             onClick={togglePlay}
             title={language === 'es' ? 'Reproducir / Pausar (Espacio)' : 'Play / Pause (Space)'}
             aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
           >
-            {isPlaying ? '❚❚' : '▶'}
+            <PlayPauseIcon isPlaying={isPlaying} />
           </button>
           <button
             className="ctrl-btn"
@@ -231,7 +232,7 @@ export const GraphColoringVisualizer: React.FC = () => {
             title={language === 'es' ? 'Paso siguiente (→)' : 'Step forward (→)'}
             aria-label={language === 'es' ? 'Paso siguiente' : 'Next step'}
           >
-            →
+            <StepForwardIcon />
           </button>
         </div>
 

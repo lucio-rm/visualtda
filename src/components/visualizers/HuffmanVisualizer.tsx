@@ -9,6 +9,7 @@ import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { HuffmanTreeSvg } from './HuffmanTreeSvg';
 import './HuffmanVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 interface HuffmanPreset {
   id: string;
@@ -317,15 +318,15 @@ export const HuffmanVisualizer: React.FC = () => {
           aria-label={language === 'es' ? 'Paso anterior' : 'Previous step'}
           className="timeline-btn"
         >
-          ←
+          <StepBackIcon />
         </button>
         <button
           onClick={togglePlay}
-          className="timeline-btn play-btn"
+          className={`timeline-btn play-btn ${isPlaying ? 'is-playing' : ''}`}
           title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
           aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
         >
-          {isPlaying ? '❚❚' : '▶'}
+          <PlayPauseIcon isPlaying={isPlaying} />
         </button>
         <button
           onClick={stepForward}
@@ -334,7 +335,7 @@ export const HuffmanVisualizer: React.FC = () => {
           aria-label={language === 'es' ? 'Paso siguiente' : 'Next step'}
           className="timeline-btn"
         >
-          →
+          <StepForwardIcon />
         </button>
         <button
           onClick={reset}
@@ -342,7 +343,7 @@ export const HuffmanVisualizer: React.FC = () => {
           aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
           className="timeline-btn"
         >
-          ↺
+          <ResetIcon />
         </button>
 
         <div className="timeline-scrubber" style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flex: 1 }}>

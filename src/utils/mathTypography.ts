@@ -90,53 +90,80 @@ export function formatMathFormula(raw: string): string {
 
   let formatted = raw;
 
+  // Protect escaped set braces before brace-consuming patterns
+  formatted = formatted.replace(/\\\{/g, '⟦LBRACE⟧').replace(/\\\}/g, '⟦RBRACE⟧');
+
+  // Unnest \text{...} and \mathbb{...}
+  formatted = formatted
+    .replace(/\\(?:text|mathrm|mathbf|mathcal)\{([^{}]+)\}/g, '$1')
+    .replace(/\\mathbb\{R\}/g, 'ℝ')
+    .replace(/\\mathbb\{N\}/g, 'ℕ')
+    .replace(/\\mathbb\{Z\}/g, 'ℤ')
+    .replace(/\\mathbb\{E\}/g, '𝔼');
+
   // Replace \sum_{...}^{...} or \sum
   formatted = formatted.replace(/\\sum_\{([^}]+)\}\^\{([^}]+)\}/g, '∑($1..$2)');
-  formatted = formatted.replace(/\\sum/g, '∑');
+  formatted = formatted.replace(/\\sum(?=[^a-zA-Z]|$)/g, '∑');
 
   // Replace \prod
-  formatted = formatted.replace(/\\prod/g, '∏');
+  formatted = formatted.replace(/\\prod(?=[^a-zA-Z]|$)/g, '∏');
 
-  // Replace \le, \ge, \ne, \in, \notin, \subset, \cup, \cap, \to
+  // Replace LaTeX math symbols & operators
   formatted = formatted
-    .replace(/\\le(?:q)?/g, '≤')
-    .replace(/\\ge(?:q)?/g, '≥')
-    .replace(/\\ne(?:q)?/g, '≠')
-    .replace(/\\in/g, '∈')
-    .replace(/\\notin/g, '∉')
-    .replace(/\\subseteq/g, '⊆')
-    .replace(/\\subset/g, '⊂')
-    .replace(/\\cup/g, '∪')
-    .replace(/\\cap/g, '∩')
-    .replace(/\\times/g, '×')
-    .replace(/\\cdot/g, '·')
-    .replace(/\\to/g, '→')
-    .replace(/\\implies/g, '⟹')
-    .replace(/\\iff/g, '⟺')
-    .replace(/\\log/g, 'log')
-    .replace(/\\Theta/g, 'Θ')
-    .replace(/\\Omega/g, 'Ω')
-    .replace(/\\delta/g, 'δ')
-    .replace(/\\Delta/g, 'Δ')
-    .replace(/\\epsilon/g, 'ε');
+    .replace(/\\le(?:q)?(?=[^a-zA-Z]|$)/g, '≤')
+    .replace(/\\ge(?:q)?(?=[^a-zA-Z]|$)/g, '≥')
+    .replace(/\\ne(?:q)?(?=[^a-zA-Z]|$)/g, '≠')
+    .replace(/\\ll(?=[^a-zA-Z]|$)/g, '≪')
+    .replace(/\\gg(?=[^a-zA-Z]|$)/g, '≫')
+    .replace(/\\pm(?=[^a-zA-Z]|$)/g, '±')
+    .replace(/\\sim(?=[^a-zA-Z]|$)/g, '~')
+    .replace(/\\approx(?=[^a-zA-Z]|$)/g, '≈')
+    .replace(/\\in(?=[^a-zA-Z]|$)/g, '∈')
+    .replace(/\\notin(?=[^a-zA-Z]|$)/g, '∉')
+    .replace(/\\subseteq(?=[^a-zA-Z]|$)/g, '⊆')
+    .replace(/\\subset(?=[^a-zA-Z]|$)/g, '⊂')
+    .replace(/\\cup(?=[^a-zA-Z]|$)/g, '∪')
+    .replace(/\\cap(?=[^a-zA-Z]|$)/g, '∩')
+    .replace(/\\times(?=[^a-zA-Z]|$)/g, '×')
+    .replace(/\\cdot(?=[^a-zA-Z]|$)/g, '·')
+    .replace(/\\to(?=[^a-zA-Z]|$)/g, '→')
+    .replace(/\\leadsto(?=[^a-zA-Z]|$)/g, '→')
+    .replace(/\\implies(?=[^a-zA-Z]|$)/g, '⟹')
+    .replace(/\\iff(?=[^a-zA-Z]|$)/g, '⟺')
+    .replace(/\\Rightarrow(?=[^a-zA-Z]|$)/g, '⇒')
+    .replace(/\\Leftarrow(?=[^a-zA-Z]|$)/g, '⇐')
+    .replace(/\\log(?=[^a-zA-Z]|$)/g, 'log')
+    .replace(/\\Pr(?=[^a-zA-Z]|$)/g, 'Pr')
+    .replace(/\\deg(?=[^a-zA-Z]|$)/g, 'deg')
+    .replace(/\\Theta(?=[^a-zA-Z]|$)/g, 'Θ')
+    .replace(/\\Omega(?=[^a-zA-Z]|$)/g, 'Ω')
+    .replace(/\\delta(?=[^a-zA-Z]|$)/g, 'δ')
+    .replace(/\\Delta(?=[^a-zA-Z]|$)/g, 'Δ')
+    .replace(/\\varepsilon(?=[^a-zA-Z]|$)/g, 'ε')
+    .replace(/\\epsilon(?=[^a-zA-Z]|$)/g, 'ε')
+    .replace(/\\nabla(?=[^a-zA-Z]|$)/g, '∇')
+    .replace(/\\lfloor(?=[^a-zA-Z]|$)/g, '⌊')
+    .replace(/\\rfloor(?=[^a-zA-Z]|$)/g, '⌋')
+    .replace(/\\lceil(?=[^a-zA-Z]|$)/g, '⌈')
+    .replace(/\\rceil(?=[^a-zA-Z]|$)/g, '⌉')
+    .replace(/\\(?:left|right|Big[lr]?|big[lr]?)(?=[^a-zA-Z]|$)/g, '')
+    .replace(/\\%/g, '%')
+    .replace(/\\_/g, '_');
 
-  // Replace LaTeX fractions: \frac{a}{b} -> (a / b)
-  formatted = formatted.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, '($1 / $2)');
+  // Iterative roots, fractions, superscripts, subscripts
+  for (let round = 0; round < 3; round++) {
+    formatted = formatted.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
+    formatted = formatted.replace(/\^\{([a-zA-Z0-9+\-=()]+)\}/g, (_, exp: string) => toSuperscript(exp));
+    formatted = formatted.replace(/\^([0-9a-zA-Z])/g, (_, char: string) => toSuperscript(char));
+    formatted = formatted.replace(/\^\{([^{}]+)\}/g, '^($1)');
+    formatted = formatted.replace(/_\{([a-zA-Z0-9+\-=()]+)\}/g, (_, sub: string) => toSubscript(sub));
+    formatted = formatted.replace(/_([0-9a-zA-Z])(?![a-zA-Z0-9])/g, (_, char: string) => toSubscript(char));
+    formatted = formatted.replace(/_\{([^{}]+)\}/g, '_($1)');
+    formatted = formatted.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1 / $2)');
+  }
 
-  // Replace braced superscripts: x^{...} -> x^...
-  formatted = formatted.replace(/\^\{([a-zA-Z0-9+\-=()]+)\}/g, (_, exp) => toSuperscript(exp));
-
-  // Replace single-character superscripts: x^2, 2^j, n^k, etc.
-  formatted = formatted.replace(/\^([0-9a-zA-Z])/g, (_, char) => toSuperscript(char));
-
-  // Replace braced subscripts: x_{...} -> x_...
-  formatted = formatted.replace(/_\{([a-zA-Z0-9+\-=()]+)\}/g, (_, sub) => toSubscript(sub));
-
-  // Replace single-character subscripts only at token boundary (preserves identifiers like x_mid)
-  formatted = formatted.replace(/_([0-9a-zA-Z])(?![a-zA-Z0-9])/g, (_, char) => toSubscript(char));
-
-  // Clean escaped LaTeX set braces and dollar delimiters
-  formatted = formatted.replace(/\\\{/g, '{').replace(/\\\}/g, '}').replace(/\$/g, '');
+  // Restore protected set braces and strip dollar delimiters
+  formatted = formatted.replace(/⟦LBRACE⟧/g, '{').replace(/⟦RBRACE⟧/g, '}').replace(/\$/g, '');
 
   return formatted;
 }

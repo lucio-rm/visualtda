@@ -7,6 +7,7 @@ import {
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './CoinChangeVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 const PRESETS = [
   {
@@ -308,7 +309,7 @@ export const CoinChangeVisualizer: React.FC = () => {
           title={language === 'es' ? 'Reiniciar (r)' : 'Reset (r)'}
           aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
         >
-          ↺
+          <ResetIcon />
         </button>
         <button
           className="btn-control"
@@ -317,15 +318,15 @@ export const CoinChangeVisualizer: React.FC = () => {
           title={language === 'es' ? 'Paso anterior (←)' : 'Step backward (←)'}
           aria-label={language === 'es' ? 'Paso anterior' : 'Step backward'}
         >
-          ←
+          <StepBackIcon />
         </button>
         <button
-          className="btn-control btn-play"
+          className={`btn-control btn-play ${isPlaying ? 'is-playing' : ''}`}
           onClick={togglePlay}
           title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
           aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
         >
-          {isPlaying ? '❚❚' : '▶'}
+          <PlayPauseIcon isPlaying={isPlaying} />
         </button>
         <button
           className="btn-control"
@@ -334,7 +335,7 @@ export const CoinChangeVisualizer: React.FC = () => {
           title={language === 'es' ? 'Paso siguiente (→)' : 'Step forward (→)'}
           aria-label={language === 'es' ? 'Paso siguiente' : 'Step forward'}
         >
-          →
+          <StepForwardIcon />
         </button>
 
         <div className="timeline-slider-wrapper">

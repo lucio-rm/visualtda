@@ -11,15 +11,51 @@ export interface FeedbackModalProps {
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+/**
+ * Normalizes a FormSubmit opaque token or full FormSubmit URL into the canonical
+ * AJAX endpoint. Rejects empty values, raw email addresses, and non-FormSubmit hosts.
+ */
+export function normalizeFormSubmitEndpoint(rawValue: string): string | null {
+  const trimmed = rawValue.trim();
+  if (!trimmed) {
+    return null;
+  }
+
+  let token = trimmed;
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const parsed = new URL(trimmed);
+      if (parsed.hostname !== 'formsubmit.co' && parsed.hostname !== 'www.formsubmit.co') {
+        return null;
+      }
+      const segments = parsed.pathname.split('/').filter(Boolean);
+      if (segments.length === 2 && segments[0].toLowerCase() === 'ajax') {
+        token = segments[1];
+      } else if (segments.length === 1) {
+        token = segments[0];
+      } else {
+        return null;
+      }
+    } catch {
+      return null;
+    }
+  }
+
+  token = token.replace(/^\/+|\/+$/g, '');
+  // Never accept raw personal emails or multi-segment paths as the opaque hash
+  if (!token || token.includes('@') || token.includes('/')) {
+    return null;
+  }
+
+  return `https://formsubmit.co/ajax/${encodeURIComponent(token)}`;
+}
+
 function resolveFeedbackEndpoint(endpointOverride?: string): string | null {
   if (endpointOverride && endpointOverride.trim().length > 0) {
     return endpointOverride.trim();
   }
   const configuredHash = (import.meta.env.VITE_FORMSUBMIT_HASH || '').trim();
-  if (!configuredHash) {
-    return null;
-  }
-  return `https://formsubmit.co/ajax/${encodeURIComponent(configuredHash)}`;
+  return normalizeFormSubmitEndpoint(configuredHash);
 }
 
 export const FeedbackModal: React.FC<FeedbackModalProps> = ({
@@ -301,8 +337,8 @@ export const FeedbackModal: React.FC<FeedbackModalProps> = ({
                 }}
               >
                 {language === 'es'
-                  ? 'El envío directo por correo está pendiente de activación externa (VITE_FORMSUBMIT_HASH). Podés redactar tu reporte y copiarlo, o crear un ticket en '
-                  : 'Direct email delivery is pending external activation (VITE_FORMSUBMIT_HASH). You can write and copy your report, or open an issue on '}
+                  ? 'El envío directo por correo no está habilitado en esta instancia. Podés redactar tu reporte y copiarlo, o crear un ticket en '
+                  : 'Direct email delivery is not enabled on this instance. You can write and copy your report, or open an issue on '}
                 <a
                   href="https://github.com/lucio-rm/visualtda/issues"
                   target="_blank"

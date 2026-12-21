@@ -8,6 +8,7 @@ import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import { ChessKnightIcon } from './KnightsTourPlayground';
 import './KnightsTourVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 export const KnightsTourVisualizer: React.FC = () => {
   const { language } = useLanguage();
@@ -364,7 +365,7 @@ export const KnightsTourVisualizer: React.FC = () => {
             title={language === 'es' ? 'Reiniciar' : 'Reset'}
             aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
           >
-            ↺
+            <ResetIcon />
           </button>
           <button
             type="button"
@@ -374,7 +375,7 @@ export const KnightsTourVisualizer: React.FC = () => {
             title={language === 'es' ? 'Paso anterior (←)' : 'Step backward (←)'}
             aria-label={language === 'es' ? 'Paso anterior' : 'Step backward'}
           >
-            ←
+            <StepBackIcon />
           </button>
           <button
             type="button"
@@ -383,7 +384,7 @@ export const KnightsTourVisualizer: React.FC = () => {
             title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
             aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
           >
-            {isPlaying ? '❚❚' : '▶'}
+            <PlayPauseIcon isPlaying={isPlaying} />
           </button>
           <button
             type="button"
@@ -393,7 +394,7 @@ export const KnightsTourVisualizer: React.FC = () => {
             title={language === 'es' ? 'Paso siguiente (→)' : 'Step forward (→)'}
             aria-label={language === 'es' ? 'Paso siguiente' : 'Step forward'}
           >
-            →
+            <StepForwardIcon />
           </button>
         </div>
 

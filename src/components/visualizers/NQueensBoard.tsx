@@ -3,6 +3,73 @@ import { useLanguage } from '../../i18n/LanguageContext';
 import { NQueensConflictType } from '../../engine/algorithms/nQueensTrace';
 import './NQueensVisualizer.css';
 
+interface ChessQueenIconProps {
+  cx: number;
+  cy: number;
+  size: number;
+  variant: 'placed' | 'candidate';
+  hasConflict?: boolean;
+}
+
+/**
+ * Vector silhouette of a Staunton-inspired chess queen (5-point coronet with
+ * pearl finials, sculpted body, collar ring, and flared pedestal base).
+ * Renders crisply at any board size without depending on OS Unicode glyphs.
+ */
+const ChessQueenIcon: React.FC<ChessQueenIconProps> = ({
+  cx,
+  cy,
+  size,
+  variant,
+  hasConflict = false
+}) => {
+  const scale = size / 32;
+  const fill =
+    variant === 'placed'
+      ? '#ffffff'
+      : hasConflict
+        ? 'var(--error)'
+        : 'var(--warning)';
+  const stroke =
+    variant === 'placed'
+      ? 'rgba(15, 23, 42, 0.3)'
+      : 'none';
+
+  return (
+    <g
+      transform={`translate(${cx - size / 2}, ${cy - size / 2}) scale(${scale})`}
+      className={variant === 'candidate' ? 'queen-vector queen-vector-candidate' : 'queen-vector'}
+      aria-hidden="true"
+    >
+      {/* Five crown pearls */}
+      <circle cx="4.5" cy="9.5" r="1.95" fill={fill} stroke={stroke} strokeWidth={0.7} />
+      <circle cx="9.8" cy="6.6" r="1.95" fill={fill} stroke={stroke} strokeWidth={0.7} />
+      <circle cx="16" cy="5.2" r="2.15" fill={fill} stroke={stroke} strokeWidth={0.7} />
+      <circle cx="22.2" cy="6.6" r="1.95" fill={fill} stroke={stroke} strokeWidth={0.7} />
+      <circle cx="27.5" cy="9.5" r="1.95" fill={fill} stroke={stroke} strokeWidth={0.7} />
+
+      {/* Five-pointed coronet body */}
+      <path
+        d="M5.2 11.4 L8.6 20.6 L23.4 20.6 L26.8 11.4 L21.7 16.4 L21.4 8.6 L17.6 15.8 L16 7.4 L14.4 15.8 L10.6 8.6 L10.3 16.4 Z"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth={0.7}
+        strokeLinejoin="round"
+      />
+
+      {/* Sculpted collar and flared pedestal base */}
+      <rect x="8.2" y="21.5" width="15.6" height="2.4" rx="1.1" fill={fill} stroke={stroke} strokeWidth={0.6} />
+      <path
+        d="M7.2 25.1 C10.4 24.4 21.6 24.4 24.8 25.1 L25.6 27.6 C21.8 28.4 10.2 28.4 6.4 27.6 Z"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth={0.7}
+        strokeLinejoin="round"
+      />
+    </g>
+  );
+};
+
 export type BoardConflictType = NQueensConflictType | 'row' | 'col' | 'diag';
 
 export interface QueenConflictPair {
@@ -131,28 +198,30 @@ export const NQueensBoard: React.FC<NQueensBoardProps> = ({
 
                 {/* Placed Queen */}
                 {isPlaced && (
-                  <g className="queen-glyph-group">
+                  <g
+                    className="queen-glyph-group"
+                    role="img"
+                    aria-label={language === 'es' ? `Reina en fila ${r}, columna ${c}` : `Queen at row ${r}, column ${c}`}
+                  >
                     <circle
                       cx={c * cellSize + cellSize / 2}
                       cy={r * cellSize + cellSize / 2}
-                      r={cellSize * 0.38}
+                      r={cellSize * 0.39}
                       className={`queen-bg-circle ${isSolution ? 'solution-circle' : ''} ${isConflictSource || isConflictTarget ? 'conflict-circle' : ''}`}
                     />
-                    <text
-                      x={c * cellSize + cellSize / 2}
-                      y={r * cellSize + cellSize / 2 + 7}
-                      className="queen-icon"
-                      textAnchor="middle"
-                      aria-label={language === 'es' ? `Reina en fila ${r}, columna ${c}` : `Queen at row ${r}, column ${c}`}
-                    >
-                      ♛
-                    </text>
+                    <ChessQueenIcon
+                      cx={c * cellSize + cellSize / 2}
+                      cy={r * cellSize + cellSize / 2}
+                      size={cellSize * 0.56}
+                      variant="placed"
+                      hasConflict={Boolean(isConflictSource || isConflictTarget)}
+                    />
                     {(isConflictSource || isConflictTarget) && (
                       <circle
                         cx={c * cellSize + cellSize - 8}
                         cy={r * cellSize + 8}
                         r={5}
-                        fill="var(--error)"
+                        fill="var(--error-solid, var(--error))"
                         stroke="#ffffff"
                         strokeWidth={1.5}
                       />
@@ -162,21 +231,24 @@ export const NQueensBoard: React.FC<NQueensBoardProps> = ({
 
                 {/* Candidate Queen being tested */}
                 {isCandidate && !isPlaced && (
-                  <g className="candidate-glyph-group">
+                  <g
+                    className="candidate-glyph-group"
+                    role="img"
+                    aria-label={language === 'es' ? `Reina candidata en fila ${r}, columna ${c}` : `Candidate queen at row ${r}, column ${c}`}
+                  >
                     <circle
                       cx={c * cellSize + cellSize / 2}
                       cy={r * cellSize + cellSize / 2}
-                      r={cellSize * 0.36}
+                      r={cellSize * 0.37}
                       className={`candidate-bg-circle ${conflictWith ? 'conflict-candidate-circle' : ''}`}
                     />
-                    <text
-                      x={c * cellSize + cellSize / 2}
-                      y={r * cellSize + cellSize / 2 + 7}
-                      className="queen-icon candidate-icon"
-                      textAnchor="middle"
-                    >
-                      ♛
-                    </text>
+                    <ChessQueenIcon
+                      cx={c * cellSize + cellSize / 2}
+                      cy={r * cellSize + cellSize / 2}
+                      size={cellSize * 0.52}
+                      variant="candidate"
+                      hasConflict={Boolean(conflictWith)}
+                    />
                   </g>
                 )}
               </g>

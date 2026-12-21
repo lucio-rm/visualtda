@@ -9,6 +9,7 @@ import {
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './ReductionIsVcVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 export const ReductionIsVcVisualizer: React.FC = () => {
   const { language } = useLanguage();
@@ -190,16 +191,16 @@ export const ReductionIsVcVisualizer: React.FC = () => {
               title={language === 'es' ? 'Paso anterior (←)' : 'Previous step (←)'}
               aria-label={language === 'es' ? 'Paso anterior' : 'Previous step'}
             >
-              ←
+              <StepBackIcon />
             </button>
             <button
               type="button"
-              className="btn-ctrl btn-play"
+              className={`btn-ctrl btn-play ${isPlaying ? 'is-playing' : ''}`}
               onClick={togglePlay}
               title={isPlaying ? (language === 'es' ? 'Pausar (Espacio / k)' : 'Pause (Space / k)') : (language === 'es' ? 'Reproducir (Espacio / k)' : 'Play (Space / k)')}
               aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
             >
-              {isPlaying ? '❚❚' : '▶'}
+              <PlayPauseIcon isPlaying={isPlaying} />
             </button>
             <button
               type="button"
@@ -209,7 +210,7 @@ export const ReductionIsVcVisualizer: React.FC = () => {
               title={language === 'es' ? 'Paso siguiente (→)' : 'Next step (→)'}
               aria-label={language === 'es' ? 'Paso siguiente' : 'Next step'}
             >
-              →
+              <StepForwardIcon />
             </button>
             <button
               type="button"
@@ -218,7 +219,7 @@ export const ReductionIsVcVisualizer: React.FC = () => {
               title={language === 'es' ? 'Reiniciar (r)' : 'Reset (r)'}
               aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
             >
-              ↺
+              <ResetIcon />
             </button>
           </div>
 

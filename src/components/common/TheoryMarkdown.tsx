@@ -41,19 +41,58 @@ export function toSubscript(str: string): string {
 export function formatMathText(text: string): string {
   let formatted = text;
 
-  // 1. Unnest \text{...}, \mathrm{...}, \mathbf{...}, \mathit{...}, \mathcal{...}
-  for (let round = 0; round < 3; round++) {
-    formatted = formatted.replace(/\\(?:text|mathrm|mathbf|mathit|mathcal)\{([^{}]+)\}/g, '$1');
+  const WORD_SUBSCRIPTS = new Set([
+    'min', 'max', 'opt', 'izq', 'der', 'cruzadas', 'actual', 'acumulado',
+    'residual', 'entero', 'relajado', 'used', 'left', 'right', 'mid',
+    'cross', 'first', 'curr', 'prim', 'sig', 'uncovered', 'lp', 'ilp',
+    'éxito', 'exito'
+  ]);
+
+  const formatSubPayload = (raw: string): string => {
+    const p = raw.trim();
+    if (!p) return '';
+    if (p.length === 1 && SUBSCRIPT_MAP[p]) return SUBSCRIPT_MAP[p];
+    if (WORD_SUBSCRIPTS.has(p.toLowerCase())) return `_${p}`;
+    const allSub = p.split('').every((char) => SUBSCRIPT_MAP[char] !== undefined);
+    if (allSub) return toSubscript(p);
+    if (/^[a-zA-ZÀ-ÿ0-9]+$/.test(p)) return `_${p}`;
+    if (p.startsWith('(') && p.endsWith(')')) return `_${p}`;
+    return `_(${p})`;
+  };
+
+  const formatSupPayload = (raw: string): string => {
+    const p = raw.trim();
+    if (!p) return '';
+    if (p === 'T') return 'ᵀ';
+    const allSup = p.split('').every((char) => SUPERSCRIPT_MAP[char] !== undefined);
+    if (allSup) return toSuperscript(p);
+    if (p.startsWith('(') && p.endsWith(')')) return `^${p}`;
+    return `^(${p})`;
+  };
+
+  // 1. Protect escaped set braces so brace-matching transforms never confuse them with LaTeX groups
+  formatted = formatted.replace(/\\\{/g, '⟦LBRACE⟧').replace(/\\\}/g, '⟦RBRACE⟧');
+
+  // 2. Unnest \text{...}, \textbf{...}, \mathrm{...}, \mathbf{...}, \mathit{...}, \mathcal{...}
+  for (let round = 0; round < 4; round++) {
+    formatted = formatted.replace(/\\(?:text(?:bf)?|mathrm|mathbf|mathit|mathcal)\{([^{}]+)\}/g, '$1');
   }
 
-  // 2. Format cases piecewise environment with opening bracket
+  // 3. Format cases piecewise environment and strip layout environments
   formatted = formatted.replace(/\\begin\{cases\}/g, '{\n ');
   formatted = formatted.replace(/\\end\{cases\}/g, '\n}');
-
-  // 3. Remove other LaTeX environments (e.g. \begin{aligned}, \end{aligned})
   formatted = formatted.replace(/\\(?:begin|end)\{[a-zA-Z*]+\}/g, '');
 
-  // 4. Mathematical symbol transformations
+  // 4. Stacked subscripts (\substack{a \\ b}) and accents (\hat, \bar, \tilde, \vec)
+  formatted = formatted.replace(/\\substack\{([^{}]+)\}/g, (_: string, inner: string) =>
+    inner.replace(/\\\\/g, ', ').replace(/\s+/g, ' ').trim()
+  );
+  formatted = formatted.replace(/\\hat\{([^{}]+)\}/g, '$1\u0302');
+  formatted = formatted.replace(/\\bar\{([^{}]+)\}/g, '$1\u0304');
+  formatted = formatted.replace(/\\tilde\{([^{}]+)\}/g, '$1\u0303');
+  formatted = formatted.replace(/\\vec\{([^{}]+)\}/g, '$1\u20d7');
+
+  // 5. Mathematical symbol transformations
   const mathSymbols: [RegExp, string | ((...args: string[]) => string)][] = [
     // Sets & Number systems
     [/\\mathbb\{R\}\^([nm0-9])/g, 'ℝ^$1'],
@@ -61,7 +100,7 @@ export function formatMathText(text: string): string {
     [/\\mathbb\{N\}/g, 'ℕ'],
     [/\\mathbb\{Z\}/g, 'ℤ'],
     [/\\mathbb\{E\}/g, '𝔼'],
-    [/\\mathcal\{F\}/g, 'F'],
+    [/\\mathbb\{([A-Z])\}/g, '$1'],
 
     // Greek letters
     [/\\Delta(?=[^a-zA-Z]|$)/g, 'Δ'],
@@ -69,8 +108,10 @@ export function formatMathText(text: string): string {
     [/\\theta(?=[^a-zA-Z]|$)/g, 'θ'],
     [/\\Theta(?=[^a-zA-Z]|$)/g, 'Θ'],
     [/\\Omega(?=[^a-zA-Z]|$)/g, 'Ω'],
+    [/\\omega(?=[^a-zA-Z]|$)/g, 'ω'],
     [/\\rho(?=[^a-zA-Z]|$)/g, 'ρ'],
     [/\\chi(?=[^a-zA-Z]|$)/g, 'χ'],
+    [/\\varepsilon(?=[^a-zA-Z]|$)/g, 'ε'],
     [/\\epsilon(?=[^a-zA-Z]|$)/g, 'ε'],
     [/\\alpha(?=[^a-zA-Z]|$)/g, 'α'],
     [/\\beta(?=[^a-zA-Z]|$)/g, 'β'],
@@ -80,6 +121,8 @@ export function formatMathText(text: string): string {
     [/\\sigma(?=[^a-zA-Z]|$)/g, 'σ'],
     [/\\Sigma(?=[^a-zA-Z]|$)/g, 'Σ'],
     [/\\mu(?=[^a-zA-Z]|$)/g, 'μ'],
+    [/\\phi(?=[^a-zA-Z]|$)/g, 'φ'],
+    [/\\varphi(?=[^a-zA-Z]|$)/g, 'φ'],
 
     // Logic & Implication
     [/\\implies(?=[^a-zA-Z]|$)/g, ' ⟹ '],
@@ -87,24 +130,12 @@ export function formatMathText(text: string): string {
     [/\\Longrightarrow(?=[^a-zA-Z]|$)/g, ' ⟹ '],
     [/\\Longleftarrow(?=[^a-zA-Z]|$)/g, ' ⟸ '],
     [/\\longrightarrow(?=[^a-zA-Z]|$)/g, ' ⟶ '],
-    // LaTeX environments
-    [/\\begin\{aligned\}/g, ''],
-    [/\\end\{aligned\}/g, ''],
-    [/\\begin\{cases\}/g, '{\n '],
-    [/\\end\{cases\}/g, '\n}'],
-
-    // Text & Math formatting unnesting
-    [/\\text(?:bf)?\{([^{}]+)\}/g, '$1'],
-    [/\\mathbf\{([^{}]+)\}/g, '$1'],
-    [/\\mathbb\{R\}/g, 'ℝ'],
-    [/\\mathbb\{N\}/g, 'ℕ'],
-    [/\\mathbb\{Z\}/g, 'ℤ'],
-    [/\\mathcal\{([^{}]+)\}/g, '$1'],
-    [/\\Big\(/g, '('],
-    [/\\Big\)/g, ')'],
-    [/\\;/g, ' '],
-
+    [/\\Rightarrow(?=[^a-zA-Z]|$)/g, ' ⇒ '],
+    [/\\Leftarrow(?=[^a-zA-Z]|$)/g, ' ⇐ '],
+    [/\\Leftrightarrow(?=[^a-zA-Z]|$)/g, ' ⇔ '],
+    [/\\leadsto(?=[^a-zA-Z]|$)/g, ' → '],
     [/\\leftarrow(?=[^a-zA-Z]|$)/g, ' ← '],
+    [/\\rightarrow(?=[^a-zA-Z]|$)/g, ' → '],
     [/\\to(?=[^a-zA-Z]|$)/g, ' → '],
     [/\\lor(?=[^a-zA-Z]|$)/g, ' ∨ '],
     [/\\land(?=[^a-zA-Z]|$)/g, ' ∧ '],
@@ -114,39 +145,35 @@ export function formatMathText(text: string): string {
     [/\\le_P(?=[^a-zA-Z]|$)/g, ' ≤ₚ '],
     [/\\leq?(?=[^a-zA-Z]|$)/g, ' ≤ '],
     [/\\geq?(?=[^a-zA-Z]|$)/g, ' ≥ '],
+    [/\\ll(?=[^a-zA-Z]|$)/g, ' ≪ '],
+    [/\\gg(?=[^a-zA-Z]|$)/g, ' ≫ '],
     [/\\neq?(?=[^a-zA-Z]|$)/g, ' ≠ '],
     [/\\approx(?=[^a-zA-Z]|$)/g, ' ≈ '],
+    [/\\sim(?=[^a-zA-Z]|$)/g, ' ~ '],
     [/\\equiv(?=[^a-zA-Z]|$)/g, ' ≡ '],
+    [/\\pm(?=[^a-zA-Z]|$)/g, ' ± '],
     [/\\circ(?=[^a-zA-Z]|$)/g, ' ∘ '],
     [/\\in(?=[^a-zA-Z]|$)/g, ' ∈ '],
     [/\\notin(?=[^a-zA-Z]|$)/g, ' ∉ '],
-    [/\\subset(?=[^a-zA-Z]|$)/g, ' ⊂ '],
     [/\\subseteq(?=[^a-zA-Z]|$)/g, ' ⊆ '],
+    [/\\subset(?=[^a-zA-Z]|$)/g, ' ⊂ '],
     [/\\cap(?=[^a-zA-Z]|$)/g, ' ∩ '],
     [/\\cup(?=[^a-zA-Z]|$)/g, ' ∪ '],
     [/\\emptyset(?=[^a-zA-Z]|$)/g, ' ∅ '],
     [/\\setminus(?=[^a-zA-Z]|$)/g, ' \\ '],
 
-    // Quantifiers & Calculus
+    // Quantifiers, Operators & Calculus
     [/\\forall(?=[^a-zA-Z]|$)/g, ' ∀ '],
     [/\\exists(?=[^a-zA-Z]|$)/g, ' ∃ '],
+    [/\\nabla(?=[^a-zA-Z]|$)/g, '∇'],
     [/\\blacksquare(?=[^a-zA-Z]|$)/g, ' ■ '],
     [/\\times(?=[^a-zA-Z]|$)/g, ' × '],
     [/\\cdot(?=[^a-zA-Z]|$)/g, ' · '],
     [/\\(?:dots|cdots|ldots)(?=[^a-zA-Z]|$)/g, ' … '],
-
-    // Summations with lower and upper bounds
-    [/\\sum_\{([^{}]+)\}\^\{([^{}]+)\}/g, (_: string, l: string, u: string) => `∑${toSubscript(l)}${toSuperscript(u)}`],
-    [/\\sum_\{([^{}]+)\}\^([0-9a-zA-Z+-])/g, (_: string, l: string, u: string) => `∑${toSubscript(l)}${toSuperscript(u)}`],
-    [/\\sum_\{([^{}]+)\}/g, (_: string, l: string) => (toSubscript(l).includes('\\') ? `∑ (${l})` : `∑${toSubscript(l)}`)],
-    [/\\sum\^\{([^{}]+)\}/g, (_: string, u: string) => `∑${toSuperscript(u)}`],
-    [/\\sum\^([0-9a-zA-Z+-])/g, (_: string, u: string) => `∑${toSuperscript(u)}`],
-    [/\\sum(?=[^a-zA-Z]|$)/g, '∑'],
-
     [/\\int(?=[^a-zA-Z]|$)/g, '∫'],
     [/\\infty(?=[^a-zA-Z]|$)/g, '∞'],
 
-    // Delimiters
+    // Delimiters & spacing
     [/\\lfloor(?=[^a-zA-Z]|$)/g, '⌊'],
     [/\\rfloor(?=[^a-zA-Z]|$)/g, '⌋'],
     [/\\lceil(?=[^a-zA-Z]|$)/g, '⌈'],
@@ -156,33 +183,13 @@ export function formatMathText(text: string): string {
     [/\\mid(?=[^a-zA-Z]|$)/g, ' | '],
     [/\\quad(?=[^a-zA-Z]|$)/g, '   '],
     [/\\qquad(?=[^a-zA-Z]|$)/g, '      '],
-    [/\\(?:left|right|Big)(?=[^a-zA-Z]|$)/g, ''],
+    [/\\(?:left|right|Big[lr]?|big[lr]?|bigg[lr]?|Bigg[lr]?)(?=[^a-zA-Z]|$)/g, ''],
+    [/\\[,;:!]/g, ' '],
+    [/\\%/g, '%'],
+    [/\\_/g, '_'],
 
-    // Functions
-    [/\\(?:max|min|log|ln|arg)(?=[^a-zA-Z]|$)/g, (match: string) => match.slice(1)],
-    [/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1 / $2)'],
-    [/\\binom\{([^{}]+)\}\{([^{}]+)\}/g, 'C($1, $2)'],
-    [/\\sqrt\{([^{}]+)\}/g, '√($1)'],
-
-    // Superscripts (supports 2^j, 2^{j+1}, 2^n, 2^k, etc.)
-    [/\^T\b/g, 'ᵀ'],
-    [/\^\{([0-9a-zA-Z+-]+)\}/g, (_: string, p: string) => toSuperscript(p)],
-    [/\^([0-9a-zA-Z+-])/g, (_: string, p: string) => toSuperscript(p)],
-
-    // Subscripts: convert single letters, digits, and mathematical index expressions (e.g. j=1, i=1, i=0, n-1, i+1, etc.)
-    [/_\{([0-9a-zA-Z+=-]+)\}/g, (_: string, p: string) => {
-      if (p.length === 1 && SUBSCRIPT_MAP[p]) return SUBSCRIPT_MAP[p];
-      const lower = p.toLowerCase();
-      if (['min', 'max', 'opt', 'izq', 'der', 'cruzadas', 'actual', 'acumulado'].includes(lower)) return `_${p}`;
-      const allSub = p.split('').every((char) => SUBSCRIPT_MAP[char] !== undefined);
-      return allSub ? toSubscript(p) : `_${p}`;
-    }],
-    [/_\{([^{}]+)\}/g, (_: string, p: string) => (p.length === 1 && SUBSCRIPT_MAP[p] ? SUBSCRIPT_MAP[p] : `_${p}`)],
-    [/_([0-9a-zA-Z])(?=[^a-zA-Z0-9]|$)/g, (_: string, p: string) => (SUBSCRIPT_MAP[p] ? SUBSCRIPT_MAP[p] : `_${p}`)],
-
-    // Escaped LaTeX set braces
-    [/\\\{/g, '{'],
-    [/\\\}/g, '}']
+    // Named Functions
+    [/\\(?:max|min|log|ln|arg|Pr|deg|det|gcd|sup|inf|lim)(?=[^a-zA-Z]|$)/g, (match: string) => match.slice(1)]
   ];
 
   for (const [pattern, replacement] of mathSymbols) {
@@ -192,6 +199,73 @@ export function formatMathText(text: string): string {
       formatted = formatted.replace(pattern, replacement);
     }
   }
+
+  // 6. Iterative structural pass: roots, binomials, summations, products, underbrace, fractions, sub/superscripts
+  for (let round = 0; round < 4; round++) {
+    formatted = formatted.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
+    formatted = formatted.replace(/\\binom\{([^{}]+)\}\{([^{}]+)\}/g, 'C($1, $2)');
+
+    // Summations & Products
+    formatted = formatted.replace(
+      /\\sum_\{([^{}]+)\}\^\{([^{}]+)\}/g,
+      (_: string, l: string, u: string) => `∑${formatSubPayload(l)}${formatSupPayload(u)}`
+    );
+    formatted = formatted.replace(
+      /\\sum_\{([^{}]+)\}\^([0-9a-zA-Z+-])/g,
+      (_: string, l: string, u: string) => `∑${formatSubPayload(l)}${formatSupPayload(u)}`
+    );
+    formatted = formatted.replace(
+      /\\sum_\{([^{}]+)\}/g,
+      (_: string, l: string) => `∑${formatSubPayload(l)}`
+    );
+    formatted = formatted.replace(
+      /\\sum\^\{([^{}]+)\}/g,
+      (_: string, u: string) => `∑${formatSupPayload(u)}`
+    );
+    formatted = formatted.replace(
+      /\\sum\^([0-9a-zA-Z+-])/g,
+      (_: string, u: string) => `∑${formatSupPayload(u)}`
+    );
+    formatted = formatted.replace(/\\sum(?=[^a-zA-Z]|$)/g, '∑');
+
+    formatted = formatted.replace(
+      /\\prod_\{([^{}]+)\}\^\{([^{}]+)\}/g,
+      (_: string, l: string, u: string) => `∏${formatSubPayload(l)}${formatSupPayload(u)}`
+    );
+    formatted = formatted.replace(
+      /\\prod_\{([^{}]+)\}\^([0-9a-zA-Z+-])/g,
+      (_: string, l: string, u: string) => `∏${formatSubPayload(l)}${formatSupPayload(u)}`
+    );
+    formatted = formatted.replace(
+      /\\prod_\{([^{}]+)\}/g,
+      (_: string, l: string) => `∏${formatSubPayload(l)}`
+    );
+    formatted = formatted.replace(/\\prod(?=[^a-zA-Z]|$)/g, '∏');
+
+    // Underbrace
+    formatted = formatted.replace(
+      /\\underbrace\{([^{}]+)\}_\{([^{}]+)\}/g,
+      (_: string, expr: string, label: string) => `${expr.trim()} [${label.trim()}]`
+    );
+
+    // Single-character sub/superscripts inside groups first (e.g. \log_2 3, N^2, w_k)
+    formatted = formatted.replace(/\^T\b/g, 'ᵀ');
+    formatted = formatted.replace(/\^([0-9a-zA-Z+-])/g, (_: string, p: string) => toSuperscript(p));
+    formatted = formatted.replace(
+      /_([0-9a-zA-Z])(?=[^a-zA-Z0-9]|$)/g,
+      (_: string, p: string) => (SUBSCRIPT_MAP[p] ? SUBSCRIPT_MAP[p] : `_${p}`)
+    );
+
+    // Braced sub/superscripts
+    formatted = formatted.replace(/\^\{([^{}]+)\}/g, (_: string, p: string) => formatSupPayload(p));
+    formatted = formatted.replace(/_\{([^{}]+)\}/g, (_: string, p: string) => formatSubPayload(p));
+
+    // Fractions (inner operands are now brace-free)
+    formatted = formatted.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g, '($1 / $2)');
+  }
+
+  // 7. Restore protected set braces
+  formatted = formatted.replace(/⟦LBRACE⟧/g, '{').replace(/⟦RBRACE⟧/g, '}');
 
   // Handle alignment tokens and line breaks
   formatted = formatted.replace(/\\\\/g, '\n');

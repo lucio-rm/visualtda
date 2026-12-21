@@ -7,6 +7,7 @@ import {
 import { useTraceTimeline } from '../../hooks/useTraceTimeline';
 import { useLanguage } from '../../i18n/LanguageContext';
 import './IntervalSchedulingVisualizer.css';
+import { PlayPauseIcon, ResetIcon, StepBackIcon, StepForwardIcon } from '../common/PlaybackIcons';
 
 export const IntervalSchedulingVisualizer: React.FC = () => {
   const { language } = useLanguage();
@@ -186,7 +187,7 @@ export const IntervalSchedulingVisualizer: React.FC = () => {
               title={language === 'es' ? 'Reiniciar (r)' : 'Reset (r)'}
               aria-label={language === 'es' ? 'Reiniciar' : 'Reset'}
             >
-              ↺
+              <ResetIcon />
             </button>
             <button
               type="button"
@@ -196,7 +197,7 @@ export const IntervalSchedulingVisualizer: React.FC = () => {
               title={language === 'es' ? 'Paso anterior (←)' : 'Previous step (←)'}
               aria-label={language === 'es' ? 'Paso anterior' : 'Previous step'}
             >
-              ←
+              <StepBackIcon />
             </button>
             <button
               type="button"
@@ -205,7 +206,7 @@ export const IntervalSchedulingVisualizer: React.FC = () => {
               title={isPlaying ? (language === 'es' ? 'Pausar (Espacio)' : 'Pause (Space)') : (language === 'es' ? 'Reproducir (Espacio)' : 'Play (Space)')}
               aria-label={isPlaying ? (language === 'es' ? 'Pausar' : 'Pause') : (language === 'es' ? 'Reproducir' : 'Play')}
             >
-              {isPlaying ? '❚❚' : '▶'}
+              <PlayPauseIcon isPlaying={isPlaying} />
             </button>
             <button
               type="button"
@@ -215,7 +216,7 @@ export const IntervalSchedulingVisualizer: React.FC = () => {
               title={language === 'es' ? 'Paso siguiente (→)' : 'Next step (→)'}
               aria-label={language === 'es' ? 'Paso siguiente' : 'Next step'}
             >
-              →
+              <StepForwardIcon />
             </button>
           </div>
 

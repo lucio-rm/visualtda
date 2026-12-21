@@ -31,7 +31,7 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
       return (
         <svg {...commonProps} aria-label={language === 'es' ? 'Tablero de ajedrez N-Reinas con reinas no atacantes' : 'N-Queens chessboard with non-attacking queens'}>
           {/* Mini 5x5 board */}
-          <rect x="55" y="10" width="100" height="100" rx="6" fill="var(--surface-raised, #1e293b)" stroke="var(--border, #334155)" strokeWidth="1.5" />
+          <rect x="55" y="10" width="100" height="100" rx="3" fill="var(--board-bg)" stroke="var(--board-border-strong)" strokeWidth="1.5" />
           {[0, 1, 2, 3, 4].map((r) =>
             [0, 1, 2, 3, 4].map((c) => {
               const isDark = (r + c) % 2 === 1;
@@ -42,29 +42,34 @@ export const ExerciseHeaderIllustration: React.FC<ExerciseHeaderIllustrationProp
                   y={10 + r * 20}
                   width="20"
                   height="20"
-                  fill={isDark ? 'var(--surface-active, #334155)' : 'var(--surface, #0f172a)'}
+                  fill={isDark ? 'var(--board-cell-dark)' : 'var(--board-cell-light)'}
+                  stroke="var(--board-border)"
+                  strokeWidth="0.6"
                 />
               );
             })
           )}
-          {/* Queen 1 at (0, 1) */}
-          <circle cx="85" cy="20" r="7" fill="var(--accent, #6366f1)" />
-          <path d="M81 22 L89 22 L87 17 L85 19 L83 17 Z" fill="#ffffff" />
-          {/* Queen 2 at (1, 3) */}
-          <circle cx="125" cy="40" r="7" fill="var(--accent, #6366f1)" />
-          <path d="M121 42 L129 42 L127 37 L125 39 L123 37 Z" fill="#ffffff" />
-          {/* Queen 3 at (2, 0) */}
-          <circle cx="65" cy="60" r="7" fill="var(--accent, #6366f1)" />
-          <path d="M61 62 L69 62 L67 57 L65 59 L63 57 Z" fill="#ffffff" />
-          {/* Queen 4 at (3, 2) */}
-          <circle cx="105" cy="80" r="7" fill="var(--accent, #6366f1)" />
-          <path d="M101 82 L109 82 L107 77 L105 79 L103 77 Z" fill="#ffffff" />
-          {/* Queen 5 at (4, 4) */}
-          <circle cx="145" cy="100" r="7" fill="var(--accent, #6366f1)" />
-          <path d="M141 102 L149 102 L147 97 L145 99 L143 97 Z" fill="#ffffff" />
+          {[
+            { cx: 85, cy: 20 },
+            { cx: 125, cy: 40 },
+            { cx: 65, cy: 60 },
+            { cx: 105, cy: 80 },
+            { cx: 145, cy: 100 }
+          ].map(({ cx, cy }, idx) => (
+            <g key={`mini-q-${idx}`}>
+              <circle cx={cx} cy={cy} r="7.5" fill="var(--accent-solid, var(--accent))" />
+              <g transform={`translate(${cx - 5.2}, ${cy - 5.2}) scale(0.325)`}>
+                <circle cx="5" cy="9.5" r="2.2" fill="#ffffff" />
+                <circle cx="16" cy="5.5" r="2.4" fill="#ffffff" />
+                <circle cx="27" cy="9.5" r="2.2" fill="#ffffff" />
+                <path d="M5.5 11.5 L9 21.5 L23 21.5 L26.5 11.5 L20.5 16.5 L16 7.8 L11.5 16.5 Z" fill="#ffffff" />
+                <rect x="8.5" y="23" width="15" height="3.2" rx="1.2" fill="#ffffff" />
+              </g>
+            </g>
+          ))}
           {/* Safe status indicator badge */}
-          <rect x="170" y="42" width="60" height="24" rx="4" fill="var(--success-bg, rgba(16,185,129,0.15))" stroke="var(--success, #10b981)" strokeWidth="1" />
-          <text x="200" y="58" textAnchor="middle" fill="var(--success, #10b981)" fontSize="13" fontWeight="600">{language === 'es' ? 'N=5 Válido' : 'N=5 Valid'}</text>
+          <rect x="168" y="42" width="64" height="24" rx="3" fill="var(--success-bg)" stroke="var(--success)" strokeWidth="1" />
+          <text x="200" y="58" textAnchor="middle" fill="var(--success)" fontSize="12" fontWeight="600">{language === 'es' ? 'N=5 Válido' : 'N=5 Valid'}</text>
         </svg>
       );
 
