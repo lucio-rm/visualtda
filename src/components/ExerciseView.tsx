@@ -160,17 +160,43 @@ export const ExerciseView: React.FC<ExerciseViewProps> = ({
             <span>{language === 'es' ? 'Nivel' : 'Level'}</span>
             <span className="difficulty-meter" aria-hidden="true">
               {[1, 2, 3, 4, 5].map((level) => (
-                <span
+                <svg
                   key={level}
-                  className={`difficulty-segment ${level <= exercise.difficulty ? 'filled' : ''}`}
-                />
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  className={`star-icon ${level <= exercise.difficulty ? 'filled' : 'empty'}`}
+                  aria-hidden="true"
+                >
+                  <polygon
+                    points="12 2.5 14.9 8.6 21.6 9.5 16.7 14.1 17.9 20.8 12 17.6 6.1 20.8 7.3 14.1 2.4 9.5 9.1 8.6 12 2.5"
+                    fill={level <= exercise.difficulty ? 'currentColor' : 'none'}
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               ))}
             </span>
             <span className="difficulty-numeric" aria-hidden="true">{exercise.difficulty}/5</span>
           </span>
           {exerciseCompleted && (
             <span className="badge badge-completed">
-              {language === 'es' ? 'Completado' : 'Completed'}
+              <svg
+                width="11"
+                height="11"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="3"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="badge-check-icon"
+                aria-hidden="true"
+              >
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>{language === 'es' ? 'Completado' : 'Completed'}</span>
             </span>
           )}
         </div>

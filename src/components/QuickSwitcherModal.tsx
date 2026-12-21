@@ -173,7 +173,21 @@ export const QuickSwitcherModal: React.FC<QuickSwitcherModalProps> = ({
                     </span>
                     {completed && (
                       <span className="quick-switcher-done-badge" title={isEs ? 'Completado' : 'Completed'}>
-                        {isEs ? 'Resuelto' : 'Solved'}
+                        <svg
+                          width="11"
+                          height="11"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="3"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="badge-check-icon"
+                          aria-hidden="true"
+                        >
+                          <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                        <span>{isEs ? 'Resuelto' : 'Solved'}</span>
                       </span>
                     )}
                   </div>

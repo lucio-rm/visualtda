@@ -19,6 +19,23 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ exercise, onSelect, 
   const completed = isCompleted(exercise.id);
 
 
+  const CheckIcon = () => (
+    <svg
+      width="11"
+      height="11"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="badge-check-icon"
+      aria-hidden="true"
+    >
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+
   const renderStateBadge = () => {
     switch (state) {
       case 'completed':
@@ -27,7 +44,8 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ exercise, onSelect, 
             className="badge badge-completed"
             title={language === 'es' ? 'Has completado el análisis y la solución' : 'You have mastered the analysis and solution'}
           >
-            {language === 'es' ? 'Completado' : 'Completed'}
+            <CheckIcon />
+            <span>{language === 'es' ? 'Completado' : 'Completed'}</span>
           </span>
         );
       case 'passed':
@@ -36,7 +54,8 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ exercise, onSelect, 
             className="badge badge-passed badge-completed"
             title={language === 'es' ? 'Solución algorítmica verificada con éxito' : 'Algorithmic solution successfully verified'}
           >
-            {language === 'es' ? 'Resuelto' : 'Solved'}
+            <CheckIcon />
+            <span>{language === 'es' ? 'Resuelto' : 'Solved'}</span>
           </span>
         );
       case 'testing':
@@ -114,10 +133,22 @@ export const ExerciseCard: React.FC<ExerciseCardProps> = ({ exercise, onSelect, 
             </span>
             <div className="difficulty-meter" aria-hidden="true">
               {[1, 2, 3, 4, 5].map((level) => (
-                <span
+                <svg
                   key={level}
-                  className={`difficulty-segment ${level <= exercise.difficulty ? 'filled' : ''}`}
-                />
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  className={`star-icon ${level <= exercise.difficulty ? 'filled' : 'empty'}`}
+                  aria-hidden="true"
+                >
+                  <polygon
+                    points="12 2.5 14.9 8.6 21.6 9.5 16.7 14.1 17.9 20.8 12 17.6 6.1 20.8 7.3 14.1 2.4 9.5 9.1 8.6 12 2.5"
+                    fill={level <= exercise.difficulty ? 'currentColor' : 'none'}
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               ))}
             </div>
             <span className="difficulty-numeric" aria-hidden="true">{exercise.difficulty}/5</span>

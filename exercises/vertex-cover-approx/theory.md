@@ -34,7 +34,7 @@ RETORNAR C y M
 
 ## 3. Demostración Formal de la Garantía de 2-Aproximación
 
-> **Teorema (K&T 11.1)**: El conjunto $C$ retornado es una cobertura de vértices tal que $|C| \le 2 \cdot |C^*|$, donde $C^*$ es una cobertura de vértices mínima óptima.
+> **Teorema (KT 11.1)**: El conjunto $C$ retornado es una cobertura de vértices tal que $|C| \le 2 \cdot |C^*|$, donde $C^*$ es una cobertura de vértices mínima óptima.
 
 ### Demostración:
 

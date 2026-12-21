@@ -372,8 +372,8 @@ export const KnapsackDpVisualizer: React.FC = () => {
 
       <InvariantInspectorCallout
         title={{
-          es: 'Invariante de la Matriz DP de Mochila (KT Ch 6.4)',
-          en: 'Knapsack DP Matrix Invariant (KT Ch 6.4)'
+          es: 'Invariante de la Matriz DP de Mochila (KT 6.4)',
+          en: 'Knapsack DP Matrix Invariant (KT 6.4)'
         }}
         invariantFormula="M[i, w] = \max(M[i-1, w], v_i + M[i-1, w - w_i])"
         explanation={{

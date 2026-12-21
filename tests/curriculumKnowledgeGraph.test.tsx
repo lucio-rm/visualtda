@@ -117,8 +117,9 @@ describe('CurriculumKnowledgeGraph Component', () => {
       mergeSortNode.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     });
 
-    expect(container.textContent).toContain('KT Ch 5.1');
+    expect(container.textContent).toContain('KT 5.1');
     expect(container.textContent).toContain('Divide & Conquer');
+    expect(container.textContent).not.toMatch(/\bKT\s+(?:Ch|CH|Cap\.?)\b/i);
   });
 
   it('maps every graph node ID to an existing exercise in the registry (zero broken routes)', () => {

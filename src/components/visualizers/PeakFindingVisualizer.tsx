@@ -139,7 +139,13 @@ export const PeakFindingVisualizer: React.FC = () => {
               <span className="eval-label">A[m - 1] (Izq)</span>
               <span className="eval-value">{leftVal ?? '∅'}</span>
               {leftVal !== null && leftVal > array[mid] && (
-                <span className="arrow-badge">⇦ {language === 'es' ? 'Sube' : 'Uphill'}</span>
+                <span className="arrow-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="16" y1="10" x2="4.5" y2="10" />
+                    <polyline points="9.5 5 4.5 10 9.5 15" />
+                  </svg>
+                  <span>{language === 'es' ? 'Sube' : 'Uphill'}</span>
+                </span>
               )}
             </div>
 
@@ -155,7 +161,13 @@ export const PeakFindingVisualizer: React.FC = () => {
               <span className="eval-label">A[m + 1] (Der)</span>
               <span className="eval-value">{rightVal ?? '∅'}</span>
               {rightVal !== null && rightVal > array[mid] && (
-                <span className="arrow-badge">{language === 'es' ? 'Sube' : 'Uphill'} ⇨</span>
+                <span className="arrow-badge" style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <span>{language === 'es' ? 'Sube' : 'Uphill'}</span>
+                  <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <line x1="4" y1="10" x2="15.5" y2="10" />
+                    <polyline points="10.5 5 15.5 10 10.5 15" />
+                  </svg>
+                </span>
               )}
             </div>
           </div>

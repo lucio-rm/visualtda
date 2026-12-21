@@ -350,7 +350,7 @@ export const WeightedIntervalVisualizer: React.FC = () => {
       </div>
 
       <InvariantInspectorCallout
-        title={{ es: 'Invariante de Subestructura Óptima (KT Ch 6.1)', en: 'Optimal Substructure Invariant (KT Ch 6.1)' }}
+        title={{ es: 'Invariante de Subestructura Óptima (KT 6.1)', en: 'Optimal Substructure Invariant (KT 6.1)' }}
         invariantFormula="OPT(j) = \max(v_j + OPT(p(j)), OPT(j-1))"
         explanation={{
           es: 'Para todo subconjunto de tareas 1..j ordenadas por tiempo de fin, OPT(j) contiene exactamente el peso máximo de un subconjunto mutuamente compatible.',

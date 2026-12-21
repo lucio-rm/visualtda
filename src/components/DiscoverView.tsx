@@ -99,9 +99,21 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                   }
                 >
                   {layoutMode === 'split' ? (
-                    <>{language === 'es' ? 'Vista apilada' : 'Stacked view'}</>
+                    <>
+                      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="btn-icon-svg" aria-hidden="true">
+                        <rect x="3" y="3" width="14" height="6" rx="1" />
+                        <rect x="3" y="11" width="14" height="6" rx="1" />
+                      </svg>
+                      <span>{language === 'es' ? 'Vista apilada' : 'Stacked view'}</span>
+                    </>
                   ) : (
-                    <>{language === 'es' ? 'Vista dividida' : 'Split view'}</>
+                    <>
+                      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="btn-icon-svg" aria-hidden="true">
+                        <rect x="3" y="3" width="6" height="14" rx="1" />
+                        <rect x="11" y="3" width="6" height="14" rx="1" />
+                      </svg>
+                      <span>{language === 'es' ? 'Vista dividida' : 'Split view'}</span>
+                    </>
                   )}
                 </button>
               )}
@@ -114,9 +126,23 @@ export const DiscoverView: React.FC<DiscoverViewProps> = ({
                   : (language === 'es' ? 'Ocultar enunciado y expandir visualizador a ancho completo' : 'Hide problem and expand playground')}
               >
                 {isNarrativeCollapsed ? (
-                  <>{language === 'es' ? 'Mostrar enunciado' : 'Show statement'}</>
+                  <>
+                    <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="btn-icon-svg" aria-hidden="true">
+                      <rect x="2.5" y="3.5" width="15" height="13" rx="1" />
+                      <line x1="8" y1="3.5" x2="8" y2="16.5" />
+                    </svg>
+                    <span>{language === 'es' ? 'Mostrar enunciado' : 'Show statement'}</span>
+                  </>
                 ) : (
-                  <>{language === 'es' ? 'Ocultar enunciado' : 'Hide statement'}</>
+                  <>
+                    <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" className="btn-icon-svg" aria-hidden="true">
+                      <polyline points="13 3 17 3 17 7" />
+                      <polyline points="7 17 3 17 3 13" />
+                      <line x1="17" y1="3" x2="11.5" y2="8.5" />
+                      <line x1="3" y1="17" x2="8.5" y2="11.5" />
+                    </svg>
+                    <span>{language === 'es' ? 'Ocultar enunciado' : 'Hide statement'}</span>
+                  </>
                 )}
               </button>
             </div>

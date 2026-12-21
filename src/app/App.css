@@ -814,19 +814,47 @@ select option,
 .difficulty-meter {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
 }
 
-.difficulty-segment {
-  display: inline-block;
-  width: 10px;
-  height: 5px;
-  border-radius: 1px;
-  background-color: var(--border);
+.star-icon {
+  display: block;
+  flex-shrink: 0;
 }
 
-.difficulty-segment.filled {
-  background-color: var(--accent);
+.star-icon.filled {
+  color: var(--accent);
+}
+
+.star-icon.empty {
+  color: var(--border-strong);
+  opacity: 0.55;
+}
+
+.badge-completed,
+.badge-passed,
+.quick-switcher-done-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+}
+
+.badge-check-icon,
+.btn-icon-svg,
+.metric-header-icon {
+  display: block;
+  flex-shrink: 0;
+}
+
+.metric-header-icon {
+  color: var(--accent);
+}
+
+.btn-toggle-layout,
+.btn-toggle-narrative {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .difficulty-numeric {

@@ -18,7 +18,7 @@ $$\forall (u, v) \in E, \quad u \in C \;\lor\; v \in C$$
 
 ---
 
-## 2. Teorema Fundamental de Complementariedad (K&T 8.1)
+## 2. Teorema Fundamental de Complementariedad (KT 8.1)
 
 > **Teorema**: Sea $G = (V, E)$ un grafo y $S \subseteq V$.  
 > $S$ es un conjunto independiente en $G$ si y solo si su conjunto complementario $V \setminus S$ es una cobertura de vértices en $G$.

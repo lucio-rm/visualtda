@@ -213,10 +213,11 @@
   --board-conflict: #f8ddd9;
   --board-solution: #d8ecdf;
 
-  /* Typography */
-  --font-serif: 'Source Serif 4', 'Iowan Old Style', 'Charter', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
-  --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Helvetica Neue', sans-serif;
-  --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Source Code Pro', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  /* Typography (Self-Hosted: Roboto Slab + Clear Sans + DejaVu Sans Mono) */
+  --font-serif: 'Roboto Slab', 'DejaVu Serif', Georgia, serif;
+  --font-display: var(--font-serif);
+  --font-sans: 'Clear Sans', 'DejaVu Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: 'DejaVu Sans Mono', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', monospace;
 
   /* Typography Scale Tokens */
   --text-xs: 0.8125rem;
