@@ -1,0 +1,3 @@
+dist/** linguist-generated
+*.min.js linguist-generated
+*.min.css linguist-generated
