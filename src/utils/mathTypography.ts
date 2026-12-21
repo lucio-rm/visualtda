@@ -153,6 +153,7 @@ export function formatMathFormula(raw: string): string {
   // Iterative roots, fractions, superscripts, subscripts
   for (let round = 0; round < 3; round++) {
     formatted = formatted.replace(/\\sqrt\{([^{}]+)\}/g, '√($1)');
+    formatted = formatted.replace(/\^\{\*\}/g, '*').replace(/\^\*/g, '*');
     formatted = formatted.replace(/\^\{([a-zA-Z0-9+\-=()]+)\}/g, (_, exp: string) => toSuperscript(exp));
     formatted = formatted.replace(/\^([0-9a-zA-Z])/g, (_, char: string) => toSuperscript(char));
     formatted = formatted.replace(/\^\{([^{}]+)\}/g, '^($1)');

@@ -180,6 +180,18 @@ $$
       expect(formatMathText('n^{\\log_2 3} \\approx n^{1.585}')).toBe('n^(log₂ 3) ≈ n^(1.585)');
       expect(formatMathText('\\min_{\\{c \\in C : c \\le v\\}}')).not.toContain('_{');
       expect(formatMathText('\\underbrace{2n}_{\\text{lineal}}')).toBe('2n [lineal]');
+      expect(formatMathText('x^* \\in C^*')).toBe('x* ∈ C*');
+    });
+
+    it('renders single-asterisk markdown italics cleanly as <em> elements', async () => {
+      const root = createRoot(container);
+      await act(async () => {
+        root.render(<TheoryMarkdown content={'*Demostración*: $x^* \\in S$ cumple la cota.'} />);
+      });
+      const em = container.querySelector('em.theory-em');
+      expect(em?.textContent).toBe('Demostración');
+      expect(container.textContent).toContain('x* ∈ S');
+      expect(container.textContent).not.toContain('*Demostración*');
     });
 
     it('renders every math block across all 37 exercises with zero leaked LaTeX commands or sub/sup braces', () => {

@@ -248,7 +248,9 @@ export function formatMathText(text: string): string {
       (_: string, expr: string, label: string) => `${expr.trim()} [${label.trim()}]`
     );
 
-    // Single-character sub/superscripts inside groups first (e.g. \log_2 3, N^2, w_k)
+    // Single-character sub/superscripts inside groups first (e.g. \log_2 3, N^2, w_k, x^*, C^*)
+    formatted = formatted.replace(/\^\{\*\}/g, '*');
+    formatted = formatted.replace(/\^\*/g, '*');
     formatted = formatted.replace(/\^T\b/g, 'ᵀ');
     formatted = formatted.replace(/\^([0-9a-zA-Z+-])/g, (_: string, p: string) => toSuperscript(p));
     formatted = formatted.replace(
@@ -281,7 +283,7 @@ export function formatMathText(text: string): string {
 
 export function renderInlineFormatting(line: string): React.ReactNode[] {
   const parts: React.ReactNode[] = [];
-  const regex = /(\$\$[\s\S]*?\$\$|\$[^$]+\$|`[^`]+`|\*\*[^*]+\*\*)/g;
+  const regex = /(\$\$[\s\S]*?\$\$|\$[^$]+\$|`[^`]+`|\*\*[^*]+\*\*|\*[^*\s][^*]*?\*|\*[^*\s]\*)/g;
   let lastIndex = 0;
   let match: RegExpExecArray | null;
 
@@ -315,6 +317,12 @@ export function renderInlineFormatting(line: string): React.ReactNode[] {
         <strong key={match.index} className="theory-strong">
           {renderInlineFormatting(token.slice(2, -2))}
         </strong>
+      );
+    } else if (token.startsWith('*') && token.endsWith('*')) {
+      parts.push(
+        <em key={match.index} className="theory-em">
+          {renderInlineFormatting(token.slice(1, -1))}
+        </em>
       );
     }
     lastIndex = regex.lastIndex;
