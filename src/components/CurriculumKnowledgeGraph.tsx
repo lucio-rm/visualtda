@@ -324,7 +324,7 @@ export const CurriculumKnowledgeGraph: React.FC<CurriculumKnowledgeGraphProps> =
       {/* SVG Interactive Canvas */}
       <div className="ckg-canvas-wrapper">
         <svg
-          viewBox="0 0 960 560"
+          viewBox="-18 0 978 560"
           className="ckg-svg-diagram"
           role="img"
           aria-label={isEs ? 'Grafo interactivo de reducciones y paradigmas' : 'Interactive reductions and paradigms graph'}
